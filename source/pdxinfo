@@ -1,0 +1,10 @@
+name=Kurbelfahrplan
+author=Nemo
+description=Browse the FOSDEM 2026 conference schedule on your Playdate
+bundleID=in.captnemo.kurbelfahrplan
+version=1.0.0
+buildNumber=1
+imagePath=images
+launchSoundPath=
+contentWarning=
+contentWarning2=

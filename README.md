@@ -3,6 +3,8 @@
 
 A fosdem schedule app for the Playdate.
 
+![Playdate showing Kurbelfahrplan](site/screenshots/landing.png)
+
 [![site/badge.png](Download)](https://codeberg.org/captn3m0/kurbelfahrplan/releases)
 
 ## Features

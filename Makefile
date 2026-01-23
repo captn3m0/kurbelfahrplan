@@ -3,6 +3,9 @@ PLAYDATE_SDK_PATH ?= /opt/playdate-sdk
 Kurbelfahrplan.pdx: source/schedule.json source/abstracts.json source/qr
 	$(PLAYDATE_SDK_PATH)/bin/pdc source $@
 
+Kurbelfahrplan.pdx.zip: Kurbelfahrplan.pdx
+	zip $@ Kurbelfahrplan.pdx
+
 clean:
 	rm -rf Kurbelfahrplan.pdx
 

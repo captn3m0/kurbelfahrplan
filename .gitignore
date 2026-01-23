@@ -2,3 +2,4 @@
 schedule.ics
 # Contains a description of used playdate APIs.
 playdate-api.txt
+*.zip

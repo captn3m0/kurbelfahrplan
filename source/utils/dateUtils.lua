@@ -31,18 +31,19 @@ function parseICSDate(dateStr)
 end
 
 -- Format time for display based on user preference
+-- 24h: 0900, 12h: 0900a or 0100p
 function formatTimeForDisplay(timeTable)
     if not timeTable then
-        return "??:??"
+        return "????"
     end
 
     if playdate.shouldDisplay24HourTime() then
-        return string.format("%02d:%02d", timeTable.hour, timeTable.minute)
+        return string.format("%02d%02d", timeTable.hour, timeTable.minute)
     else
         local hour = timeTable.hour
-        local ampm = "am"
+        local suffix = "a"
         if hour >= 12 then
-            ampm = "pm"
+            suffix = "p"
             if hour > 12 then
                 hour = hour - 12
             end
@@ -50,7 +51,7 @@ function formatTimeForDisplay(timeTable)
         if hour == 0 then
             hour = 12
         end
-        return string.format("%d:%02d %s", hour, timeTable.minute, ampm)
+        return string.format("%02d%02d%s", hour, timeTable.minute, suffix)
     end
 end
 

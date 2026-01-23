@@ -8,7 +8,7 @@ DevroomsFilter = {
 local gfx <const> = playdate.graphics
 
 function DevroomsFilter.init()
-    DevroomsFilter.gridview = playdate.ui.gridview.new(0, 24)
+    DevroomsFilter.gridview = playdate.ui.gridview.new(0, Config.CELL_HEIGHT)
     DevroomsFilter.gridview:setContentInset(0, 0, 0, 0)
 
     function DevroomsFilter.gridview:drawCell(section, row, column, selected, x, y, width, height)
@@ -23,7 +23,8 @@ function DevroomsFilter.init()
             gfx.fillRect(x, y, width, height)
             gfx.setImageDrawMode(gfx.kDrawModeFillWhite)
         else
-            gfx.setImageDrawMode(gfx.kDrawModeCopy)
+            gfx.setColor(gfx.kColorWhite)
+            gfx.setImageDrawMode(gfx.kDrawModeFillBlack)
         end
 
         local checkbox
@@ -36,7 +37,7 @@ function DevroomsFilter.init()
         end
 
         local displayText = checkbox .. " " .. category
-        gfx.drawTextInRect(displayText, x + 4, y + 4, width - 8, height - 8, nil, "...", kTextAlignment.left)
+        gfx.drawTextInRect(displayText, x + 4, y, width - 8, height, nil, "...", kTextAlignment.left)
 
         gfx.setImageDrawMode(gfx.kDrawModeCopy)
     end

@@ -1,30 +1,46 @@
 -- Event store for organizing and accessing parsed events
 
+-- Day constants (FOSDEM 2026: Jan 31 = Day 1, Feb 1 = Day 2)
+local DAY1_MONTH = 1   -- January
+local DAY2_MONTH = 2   -- February
+
 EventStore = {
     allEvents = {},
     eventsByCategory = {},
     categoryNames = {},
+    categoryDays = {},  -- category -> { day1 = bool, day2 = bool }
 }
 
 function EventStore.init(events)
     EventStore.allEvents = events or {}
     EventStore.eventsByCategory = {}
     EventStore.categoryNames = {}
+    EventStore.categoryDays = {}
 
     local categorySet = {}
 
     -- Build category map
     for _, event in ipairs(EventStore.allEvents) do
-        local categories = event.CATEGORIES or {}
-        for _, category in ipairs(categories) do
+        local category = event.CATEGORY
+        if category and #category > 0 then
             if not categorySet[category] then
                 categorySet[category] = true
                 table.insert(EventStore.categoryNames, category)
+                EventStore.categoryDays[category] = { day1 = false, day2 = false }
             end
             if not EventStore.eventsByCategory[category] then
                 EventStore.eventsByCategory[category] = {}
             end
             table.insert(EventStore.eventsByCategory[category], event)
+
+            -- Track which days this category has events (use month for reliable detection)
+            if event.DTSTART and event.DTSTART.month then
+                if event.DTSTART.month == DAY1_MONTH then
+                    EventStore.categoryDays[category].day1 = true
+                elseif event.DTSTART.month == DAY2_MONTH then
+                    EventStore.categoryDays[category].day2 = true
+                end
+            end
         end
     end
 
@@ -38,7 +54,16 @@ function EventStore.init(events)
         end)
     end
 
-    print("EventStore initialized with " .. #EventStore.allEvents .. " events in " .. #EventStore.categoryNames .. " categories")
+    print("EventStore: " .. #EventStore.allEvents .. " events, " .. #EventStore.categoryNames .. " categories")
+end
+
+-- Check if category has events on the given day (1 or 2)
+function EventStore.categoryHasEventsOnDay(category, day)
+    local days = EventStore.categoryDays[category]
+    if not days then return false end
+    if day == 1 then return days.day1 end
+    if day == 2 then return days.day2 end
+    return false
 end
 
 function EventStore.getEventsForCategory(category)
@@ -73,4 +98,14 @@ function EventStore.findFirstActiveEventIndex(category)
         end
     end
     return 1  -- Default to first event if all have ended
+end
+
+-- Find event by ID
+function EventStore.getEventById(eventId)
+    for _, event in ipairs(EventStore.allEvents) do
+        if event.EVENT_ID == eventId then
+            return event
+        end
+    end
+    return nil
 end

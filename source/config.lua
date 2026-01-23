@@ -11,11 +11,6 @@ Config = {
     -- Timezone
     CET_OFFSET_SECONDS = 3600,  -- 1 hour in seconds for CET
 
-    -- File paths
-    ICS_FILE_PATH = "schedule.ics",
-    ICS_URL_HOST = "fosdem.org",
-    ICS_URL_PATH = "/2026/schedule/ical",
-
     -- Special categories
     MAIN_TRACK = "Main Track",
 

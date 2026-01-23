@@ -7,7 +7,6 @@ import "CoreLibs/graphics"
 import "CoreLibs/ui"
 import "CoreLibs/timer"
 import "CoreLibs/nineslice"
-import "CoreLibs/qrcode"
 
 -- Import application modules
 import "config"
@@ -15,13 +14,17 @@ import "utils/dateUtils"
 import "utils/timeUtils"
 import "data/persistence"
 import "data/eventStore"
-import "data/icsParser"
-import "data/networkSync"
+import "data/abstracts"
+import "data/eventParser"
 import "state"
 import "ui/warningScreen"
+import "ui/mainMenu"
 import "ui/scheduleView"
 import "ui/qrOverlay"
 import "ui/devroomsFilter"
+import "ui/mapView"
+import "ui/standsView"
+import "ui/savedView"
 import "input/inputHandlers"
 
 -- Local constants
@@ -30,27 +33,31 @@ local gfx <const> = playdate.graphics
 -- Loading state message
 local loadingMessage = "Loading..."
 
--- Deferred initialization flags (network requests must happen from playdate.update)
-local needsInitialization = true
-local initializationStarted = false
-local needsRefresh = false
-
 -- Setup System Menu
 local function setupSystemMenu()
     local menu = playdate.getSystemMenu()
 
-    menu:addMenuItem("Refresh Schedule", function()
-        -- Set flag to trigger download in next update cycle
-        -- (network requests must happen from playdate.update)
-        needsRefresh = true
-        State.currentState = State.LOADING
-        loadingMessage = "Downloading..."
+    menu:addOptionsMenuItem("Days", {"Both", "Day 1", "Day 2"}, State.dayFilter, function(value)
+        State.dayFilter = value
+        Persistence.saveDayFilter(value)
+
+        -- Check if current category has events for the new filter
+        local currentCategory = State.getCurrentCategory()
+        if currentCategory and not State.isCategoryVisible(currentCategory) then
+            -- Current category has no events for this day filter, switch to Main Track
+            State.setToMainTrack()
+        else
+            State.ensureValidCategory()
+            ScheduleView.updateRowCount()
+            ScheduleView.scrollToActiveEvent()
+        end
     end)
 
     menu:addMenuItem("Devrooms", function()
-        if State.currentState == State.SCHEDULE_VIEW then
+        if State.currentState == State.SCHEDULE_VIEW or State.currentState == State.MAIN_MENU then
             State.currentState = State.DEVROOMS_VIEW
             DevroomsFilter.show()
+            playdate.inputHandlers.pop()
             playdate.inputHandlers.push(InputHandlers.devroomsHandlers)
         end
     end)
@@ -60,11 +67,11 @@ end
 function loadSchedule()
     loadingMessage = "Parsing schedule..."
 
-    local events, error = parseICSFile(Config.ICS_FILE_PATH)
+    local events, error = parseScheduleFile("schedule.json")
 
     if not events then
         loadingMessage = "Parse error:\n" .. (error or "Unknown error")
-        print("Failed to parse ICS file: " .. (error or "unknown"))
+        print("Failed to parse schedule: " .. (error or "unknown"))
         return
     end
 
@@ -80,15 +87,19 @@ function loadSchedule()
     State.init()
 
     -- Initialize UI components
+    MainMenu.init()
     ScheduleView.init()
     DevroomsFilter.init()
+    MapView.init()
+    StandsView.init()
+    SavedView.init()
 
     -- Set initial category to Main Track
     State.setToMainTrack()
 
-    -- Switch to schedule view
-    State.currentState = State.SCHEDULE_VIEW
-    playdate.inputHandlers.push(InputHandlers.scheduleHandlers)
+    -- Switch to main menu
+    State.currentState = State.MAIN_MENU
+    playdate.inputHandlers.push(InputHandlers.mainMenuHandlers)
 
     print("Schedule loaded successfully!")
 end
@@ -103,39 +114,14 @@ local function setup()
         return
     end
 
+    Abstracts.load()
+
+    -- Load settings before setting up menu (need dayFilter value)
+    State.dayFilter = Persistence.loadDayFilter()
+
     -- Setup system menu
     setupSystemMenu()
-
-    -- Mark that we need to initialize (will happen in first update cycle)
-    needsInitialization = true
-    State.currentState = State.LOADING
-    loadingMessage = "Loading..."
-end
-
--- Deferred initialization (called from playdate.update - network requests allowed)
-local function deferredInit()
-    if initializationStarted then
-        return
-    end
-    initializationStarted = true
-
-    if NetworkSync.scheduleExists() then
-        loadingMessage = "Loading schedule..."
-        -- Use a timer to allow the loading screen to draw first
-        playdate.timer.performAfterDelay(100, function()
-            loadSchedule()
-        end)
-    else
-        loadingMessage = "Downloading schedule..."
-        NetworkSync.downloadSchedule(function(success, error)
-            if success then
-                loadSchedule()
-            else
-                loadingMessage = "Download failed:\n" .. (error or "Unknown error")
-                print("Failed to download schedule: " .. (error or "unknown"))
-            end
-        end)
-    end
+    loadSchedule()
 end
 
 -- Draw loading screen
@@ -143,7 +129,7 @@ local function drawLoadingScreen()
     gfx.clear(gfx.kColorWhite)
 
     -- Draw title
-    gfx.drawTextAligned("*FOSDEM Schedule*", 200, 80, kTextAlignment.center)
+    gfx.drawTextAligned("*Kurbelfahrplan*", 200, 80, kTextAlignment.center)
 
     -- Draw loading message
     gfx.drawTextAligned(loadingMessage, 200, 120, kTextAlignment.center)
@@ -156,28 +142,13 @@ end
 
 -- Main update loop
 function playdate.update()
-    -- Run deferred initialization if needed (network requests must happen here)
-    if needsInitialization and not initializationStarted then
-        deferredInit()
-    end
-
-    -- Handle deferred refresh request
-    if needsRefresh then
-        needsRefresh = false
-        NetworkSync.downloadSchedule(function(success, error)
-            if success then
-                loadSchedule()
-            else
-                loadingMessage = "Download failed:\n" .. (error or "Unknown error")
-            end
-        end)
-    end
-
     -- Handle different states
     if State.currentState == State.TIMEZONE_ERROR then
         WarningScreen.draw()
     elseif State.currentState == State.LOADING then
         drawLoadingScreen()
+    elseif State.currentState == State.MAIN_MENU then
+        MainMenu.draw()
     elseif State.currentState == State.SCHEDULE_VIEW then
         gfx.clear(gfx.kColorWhite)
         ScheduleView.draw()
@@ -187,6 +158,16 @@ function playdate.update()
         QROverlay.draw()     -- Draw overlay on top
     elseif State.currentState == State.DEVROOMS_VIEW then
         DevroomsFilter.draw()
+    elseif State.currentState == State.MAP_VIEW then
+        MapView.update()
+        MapView.draw()
+    elseif State.currentState == State.STANDS_VIEW then
+        StandsView.draw()
+    elseif State.currentState == State.ABOUT_VIEW then
+        gfx.clear(gfx.kColorWhite)
+        QROverlay.draw()
+    elseif State.currentState == State.SAVED_VIEW then
+        SavedView.draw()
     end
 
     -- Required for gridview animations, QR code generation, and timers
@@ -194,16 +175,21 @@ function playdate.update()
 end
 
 -- Lifecycle callbacks
-function playdate.gameWillTerminate()
+local function saveSettings()
     Persistence.saveHiddenCategories(State.hiddenCategories)
+    Persistence.saveDayFilter(State.dayFilter)
+end
+
+function playdate.gameWillTerminate()
+    saveSettings()
 end
 
 function playdate.deviceWillSleep()
-    Persistence.saveHiddenCategories(State.hiddenCategories)
+    saveSettings()
 end
 
 function playdate.deviceWillLock()
-    Persistence.saveHiddenCategories(State.hiddenCategories)
+    saveSettings()
 end
 
 -- Start the application

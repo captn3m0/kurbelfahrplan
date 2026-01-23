@@ -60,10 +60,9 @@ A fosdem schedule app for the Playdate.
     
 
 ## Known Issues
-1.  Scrolling a talk doesn't work
-2.  Devroom configuration checkboxes look bad
-3.  Not all buildings are covered in maps
-4.  No alt-text on this page
+1.  Devroom configuration checkboxes look bad
+1.  Not all buildings are covered in maps.
+1.  No alt-text on the website.
 
 ## Meta
 

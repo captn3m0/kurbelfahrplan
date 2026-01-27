@@ -33,27 +33,21 @@ end
 -- Format time for display based on user preference
 -- 24h: 0900, 12h: 0900a or 0100p
 function formatTimeForDisplay(timeTable)
-    if not timeTable then
-        return "????"
-    end
-
     if playdate.shouldDisplay24HourTime() then
         return string.format("%02d%02d", timeTable.hour, timeTable.minute)
     else
         local hour = timeTable.hour
-        local suffix = "a"
-        if hour >= 12 then
-            suffix = "p"
-            if hour > 12 then
-                hour = hour - 12
-            end
+        if hour >= 13 then
+            hour = hour - 12
         end
-        if hour == 0 then
-            hour = 12
+        local suffix = "A"
+        if hour >= 12 then
+            suffix = "P"
         end
         return string.format("%02d%02d%s", hour, timeTable.minute, suffix)
     end
 end
+
 
 -- Trim whitespace from string
 function trimWhitespace(str)

@@ -20,7 +20,7 @@ local regularFont = nil
 
 function SavedView.init()
     -- Load fonts
-    timeFont = gfx.font.new("fonts/Ace Attacker")
+    timeFont = gfx.font.new("fonts/Blades of Steel")
     regularFont = gfx.getSystemFont()
 
     SavedView.gridview = playdate.ui.gridview.new(0, Config.CELL_HEIGHT)

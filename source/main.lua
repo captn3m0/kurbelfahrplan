@@ -25,13 +25,18 @@ import "ui/devroomsFilter"
 import "ui/mapView"
 import "ui/standsView"
 import "ui/savedView"
+import "ui/indiaFossEasterEgg"
 import "input/inputHandlers"
+import "utils/shaker"
 
 -- Local constants
 local gfx <const> = playdate.graphics
 
 -- Loading state message
 local loadingMessage = "Loading..."
+
+-- Shaker for easter egg
+local shaker = nil
 
 -- Setup System Menu
 local function setupSystemMenu()
@@ -50,15 +55,6 @@ local function setupSystemMenu()
             State.ensureValidCategory()
             ScheduleView.updateRowCount()
             ScheduleView.scrollToActiveEvent()
-        end
-    end)
-
-    menu:addMenuItem("Devrooms", function()
-        if State.currentState == State.SCHEDULE_VIEW or State.currentState == State.MAIN_MENU then
-            State.currentState = State.DEVROOMS_VIEW
-            DevroomsFilter.show()
-            playdate.inputHandlers.pop()
-            playdate.inputHandlers.push(InputHandlers.devroomsHandlers)
         end
     end)
 end
@@ -122,6 +118,14 @@ local function setup()
     -- Setup system menu
     setupSystemMenu()
     loadSchedule()
+
+    -- Initialize easter egg shaker
+    IndiaFossEasterEgg.init()
+    shaker = Shaker.new(function()
+        IndiaFossEasterEgg.show()
+    end, { sensitivity = Shaker.kSensitivityMedium, threshold = 0.5, samples = 40 })
+    playdate.startAccelerometer()
+    shaker:setEnabled(true)
 end
 
 -- Draw loading screen
@@ -168,6 +172,13 @@ function playdate.update()
         QROverlay.draw()
     elseif State.currentState == State.SAVED_VIEW then
         SavedView.draw()
+    elseif State.currentState == State.INDIAFOSS_VIEW then
+        IndiaFossEasterEgg.draw()
+    end
+
+    -- Update shaker for easter egg detection
+    if shaker then
+        shaker:update()
     end
 
     -- Required for gridview animations, QR code generation, and timers

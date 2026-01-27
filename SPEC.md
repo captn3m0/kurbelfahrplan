@@ -76,7 +76,7 @@
 
 
 * **Cell Rendering:**
-* **Font:** Use system fonts (e.g., `font-korean` or `Asheville`).
+* **Font:** Use system fonts.
 * **Format:** `[HH:MM] Summary`.
 * **Time:** Check `playdate.shouldDisplay24HourTime()`.
 * True: `09:00`

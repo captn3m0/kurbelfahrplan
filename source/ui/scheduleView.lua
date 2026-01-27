@@ -20,7 +20,7 @@ local regularFont = nil
 
 function ScheduleView.init()
     -- Load fonts
-    timeFont = gfx.font.new("fonts/Ace Attacker")
+    timeFont = gfx.font.new("fonts/Blades of Steel")
     regularFont = gfx.getSystemFont()
 
     -- Create gridview with cell width 0 (full width) and appropriate height

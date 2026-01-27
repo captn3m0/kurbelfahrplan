@@ -21,9 +21,11 @@ source/
     qrOverlay.lua       Popup showing summary, location, abstract, QR code
     devroomsFilter.lua  Category visibility toggle screen
     warningScreen.lua   Timezone error display
+    indiaFossEasterEgg.lua  Shake-triggered easter egg display
   utils/
     dateUtils.lua       Time formatting (0900, 0900a/p)
     timeUtils.lua       Timezone validation, epoch helpers
+    shaker.lua          Shake detection using accelerometer
   input/
     inputHandlers.lua   D-pad, crank, button handlers for each view
 scripts/
@@ -34,14 +36,20 @@ scripts/
 
 - `schedule.json` - Compact event array: [ID, SUMMARY, CATEGORY, LOCATION, DTSTART, DTEND]
 - `abstracts.json` - Map of event ID to plain text abstract
-- `qr/*.png` - Pre-generated QR codes named by event ID
+- `qr/*.png` - Pre-generated QR codes named by event ID and for the ABOUT page
 
 ## Build Pipeline
 
-1. Run `python3 scripts/fetch_schedule.py` to generate schedule.json
-2. Run `php generate-abstracts.php` to generate abstracts.json (requires fosdem-2026.json)
-3. Run `./generate-qr.sh` to generate QR code PNGs
-4. Compile with `pdc source kurbelfahrplan.pdx`
+Run `make`. You will need `pdc` installed. Set the `PLAYDATE_SDK_PATH`.
+
+1. Run `make source/schedule.json` to generate schedule.json
+2. Run `source/abstracts.json` to generate abstracts.json (requires fosdem-2026.json)
+4. Compile with `pdc source kurbelfahrplan.pdx` or `make`
+
+## Website
+
+The website lives in `site/`. It is published using GitHub pages
+with `make docs`. You need write access to the GitHub repo.
 
 ## Application Flow
 
@@ -66,7 +74,9 @@ Dispatches to appropriate draw function based on `State.currentState`:
 - `SCHEDULE_VIEW` -> `ScheduleView.draw()`
 - `QR_VIEW` -> `ScheduleView.draw()` + `QROverlay.draw()`
 - `DEVROOMS_VIEW` -> `DevroomsFilter.draw()`
+- `INDIAFOSS_VIEW` -> `IndiaFossEasterEgg.draw()`
 
+Updates shake detection via `shaker:update()`.
 Calls `playdate.timer.updateTimers()` for gridview animations.
 
 ## Key Modules
@@ -159,3 +169,8 @@ Parsed to table, converted to epoch via `playdate.epochFromTime()`.
 ## Timezone Requirement
 
 App requires CET (+01:00). Validated by comparing `epochFromTime()` and `epochFromGMTTime()` on same time table. Difference must equal 3600 seconds.
+
+## Easter Eggs
+
+### Shake to Show IndiaFOSS
+Shake the Playdate to display the IndiaFOSS 2026 promotional image. Uses `shaker.lua` for accelerometer-based shake detection. Image displays for 10 seconds with all input disabled, then returns to previous state automatically.

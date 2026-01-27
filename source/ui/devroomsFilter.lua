@@ -17,27 +17,42 @@ function DevroomsFilter.init()
 
         local isHidden = State.hiddenCategories[category] == true
         local isMainTrack = category == Config.MAIN_TRACK
+        local isChecked = not isHidden
 
+        -- Draw selection highlight
         if selected then
             gfx.setColor(gfx.kColorBlack)
             gfx.fillRect(x, y, width, height)
+        end
+
+        -- Radio button dimensions
+        local outerRadius = 6
+        local innerRadius = 3
+        local circleX = x + 12
+        local circleY = y + height / 2 - 3
+
+        -- Draw outer circle
+        if selected then
+            gfx.setColor(gfx.kColorWhite)
+        else
+            gfx.setColor(gfx.kColorBlack)
+        end
+        gfx.drawCircleAtPoint(circleX, circleY, outerRadius)
+
+        -- Draw inner filled circle if checked
+        if isChecked then
+            gfx.fillCircleAtPoint(circleX, circleY, innerRadius)
+        end
+
+        -- Draw category text
+        if selected then
             gfx.setImageDrawMode(gfx.kDrawModeFillWhite)
         else
-            gfx.setColor(gfx.kColorWhite)
             gfx.setImageDrawMode(gfx.kDrawModeFillBlack)
         end
 
-        local checkbox
-        if isMainTrack then
-            checkbox = "[*]"  -- Always visible, locked
-        elseif isHidden then
-            checkbox = "[ ]"
-        else
-            checkbox = "[x]"
-        end
-
-        local displayText = checkbox .. " " .. category
-        gfx.drawTextInRect(displayText, x + 4, y, width - 8, height, nil, "...", kTextAlignment.left)
+        local textX = x + 24
+        gfx.drawTextInRect(category, textX, y, width - textX - 4, height, nil, "...", kTextAlignment.left)
 
         gfx.setImageDrawMode(gfx.kDrawModeCopy)
     end
@@ -89,10 +104,10 @@ function DevroomsFilter.draw()
 
     -- Instructions
     gfx.setImageDrawMode(gfx.kDrawModeCopy)
-    gfx.drawTextAligned("A: Toggle  B: Back", 200, Config.SCREEN_HEIGHT - 16, kTextAlignment.center)
+    gfx.drawTextAligned("A: Toggle  B: Back", 200, Config.SCREEN_HEIGHT - 20, kTextAlignment.center)
 
     -- Gridview
     local gridY = Config.HEADER_HEIGHT
-    local gridHeight = Config.SCREEN_HEIGHT - gridY - 20
+    local gridHeight = Config.SCREEN_HEIGHT - gridY - 22
     DevroomsFilter.gridview:drawInRect(0, gridY, Config.SCREEN_WIDTH, gridHeight)
 end

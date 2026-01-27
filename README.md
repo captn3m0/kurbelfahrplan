@@ -60,7 +60,6 @@ A fosdem schedule app for the Playdate.
     
 
 ## Known Issues
-1.  Devroom configuration checkboxes look bad
 1.  Not all buildings are covered in maps.
 1.  No alt-text on the website.
 

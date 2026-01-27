@@ -14,7 +14,7 @@ docs:
 	cd /tmp/kurbelfahrplan-docs && git remote add origin git@github.com:captn3m0/kurbelfahrplan.git && git push --force origin main:gh-pages
 
 clean:
-	rm -rf Kurbelfahrplan.pdx
+	rm -rf Kurbelfahrplan.pdx*
 
 # Generate schedule from FOSDEM ICS
 source/schedule.json:

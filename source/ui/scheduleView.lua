@@ -46,7 +46,6 @@ function ScheduleView.init()
             gfx.setImageDrawMode(gfx.kDrawModeFillBlack)
         end
 
-        -- Draw time with xmen font (scaled up)
         gfx.setFont(timeFont)
         local timeWidth, timeHeight = gfx.getTextSize(timeStr)
         local scale = 1.8

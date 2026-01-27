@@ -2,7 +2,7 @@
 
 MapView = {
     currentMapIndex = 1,
-    mapFiles = { "maps/CAMPUS", "maps/K1", "maps/H" },
+    mapFiles = { "maps/CAMPUS", "maps/K1", "maps/K2", "maps/H" , "maps/U", "maps/AW"},
     mapImage = nil,
     panX = 0,
     panY = 0,

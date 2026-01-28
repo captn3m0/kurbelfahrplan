@@ -19,6 +19,7 @@ import "data/eventParser"
 import "state"
 import "ui/warningScreen"
 import "ui/mainMenu"
+import "ui/eventCell"
 import "ui/scheduleView"
 import "ui/qrOverlay"
 import "ui/devroomsFilter"
@@ -83,6 +84,7 @@ function loadSchedule()
     State.init()
 
     -- Initialize UI components
+    EventCell.init()
     MainMenu.init()
     ScheduleView.init()
     DevroomsFilter.init()

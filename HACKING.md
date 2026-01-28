@@ -22,6 +22,7 @@ source/
     devroomsFilter.lua  Category visibility toggle screen
     warningScreen.lua   Timezone error display
     indiaFossEasterEgg.lua  Shake-triggered easter egg display
+    eventCell.lua       Shared event cell/section drawing utilities
   utils/
     dateUtils.lua       Time formatting (0900, 0900a/p)
     timeUtils.lua       Timezone validation, epoch helpers
@@ -105,13 +106,19 @@ Calls `playdate.timer.updateTimers()` for gridview animations.
 - Event fields: EVENT_ID, SUMMARY, CATEGORY, LOCATION, DTSTART, DTEND, DTSTART_epoch, DTEND_epoch
 - DTSTART/DTEND are tables: {year, month, day, hour, minute, second}
 
+### eventCell.lua
+
+Shared utilities for drawing event cells and section headers:
+- `EventCell.init()` - Loads fonts
+- `EventCell.draw(event, selected, x, y, width, height)` - Draws event cell with time and summary
+- `EventCell.drawSectionHeader(events, x, y, width, height)` - Draws "Day 1"/"Day 2" header
+- `EventCell.splitByDay(events)` - Returns day1Events, day2Events tables
+- `EventCell.configureSections(gridview, day1, day2, filter)` - Sets up gridview sections
+
 ### scheduleView.lua
 
 - `ScheduleView.gridview` - playdate.ui.gridview instance
-- `drawCell()` - Renders "  0900  Summary..." with selection highlight
-- `drawHorizontalDivider()` - Renders "Day 2" separator
-- `updateDayDividers()` - Adds dividers where date changes from day 31 to day 1
-- `updateRowCount()` - Sets row count and updates dividers
+- `updateRowCount()` - Updates sections based on current category and day filter
 - `scrollToActiveEvent()` - Scrolls to first non-ended event
 
 ### qrOverlay.lua

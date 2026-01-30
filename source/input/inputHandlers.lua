@@ -38,7 +38,7 @@ InputHandlers.mainMenuHandlers = {
         elseif item == "STANDS" then
             State.currentState = State.STANDS_VIEW
             playdate.inputHandlers.pop()
-            playdate.inputHandlers.push(InputHandlers.standsHandlers)
+            playdate.inputHandlers.push(InputHandlers.standsHandlers, true)
         elseif item == "ABOUT" then
             State.previousState = State.MAIN_MENU
             State.currentState = State.ABOUT_VIEW
@@ -67,11 +67,11 @@ InputHandlers.mainMenuHandlers = {
 -- Handlers for main schedule view
 InputHandlers.scheduleHandlers = {
     upButtonDown = function()
-        ScheduleView.gridview:selectPreviousRow(false)
+        ScheduleView.gridview:selectPreviousRow(true)
     end,
 
     downButtonDown = function()
-        ScheduleView.gridview:selectNextRow(false)
+        ScheduleView.gridview:selectNextRow(true)
     end,
 
     leftButtonDown = function()
@@ -154,11 +154,11 @@ InputHandlers.qrHandlers = {
 -- Handlers for devrooms filter view
 InputHandlers.devroomsHandlers = {
     upButtonDown = function()
-        DevroomsFilter.gridview:selectPreviousRow(false)
+        DevroomsFilter.gridview:selectPreviousRow(true)
     end,
 
     downButtonDown = function()
-        DevroomsFilter.gridview:selectNextRow(false)
+        DevroomsFilter.gridview:selectNextRow(true)
     end,
 
     AButtonDown = function()
@@ -177,9 +177,9 @@ InputHandlers.devroomsHandlers = {
     cranked = function(change, acceleratedChange)
         -- Use crank for scrolling in filter view
         if change > 5 then
-            DevroomsFilter.gridview:selectNextRow(false)
+            DevroomsFilter.gridview:selectNextRow(true)
         elseif change < -5 then
-            DevroomsFilter.gridview:selectPreviousRow(false)
+            DevroomsFilter.gridview:selectPreviousRow(true)
         end
     end,
 }
@@ -187,11 +187,11 @@ InputHandlers.devroomsHandlers = {
 -- Handlers for saved view
 InputHandlers.savedHandlers = {
     upButtonDown = function()
-        SavedView.gridview:selectPreviousRow(false)
+        SavedView.gridview:selectPreviousRow(true)
     end,
 
     downButtonDown = function()
-        SavedView.gridview:selectNextRow(false)
+        SavedView.gridview:selectNextRow(true)
     end,
 
     AButtonDown = function()
@@ -212,9 +212,9 @@ InputHandlers.savedHandlers = {
 
     cranked = function(change, acceleratedChange)
         if change > 5 then
-            SavedView.gridview:selectNextRow(false)
+            SavedView.gridview:selectNextRow(true)
         elseif change < -5 then
-            SavedView.gridview:selectPreviousRow(false)
+            SavedView.gridview:selectPreviousRow(true)
         end
     end,
 }

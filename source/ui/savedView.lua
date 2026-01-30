@@ -27,22 +27,28 @@ end
 
 function SavedView.refresh()
     local savedItems = QROverlay.getSavedItems()
-    local day1Events = {}
-    local day2Events = {}
 
-    -- Find saved events
+    -- Collect event IDs to look up
+    local eventIds = {}
     for key, _ in pairs(savedItems) do
         local itemType, itemId = key:match("^(.+):(.+)$")
         if itemType == "event" and itemId then
-            local event = EventStore.getEventById(itemId)
-            if event then
-                local day = EventCell.getDayFromEvent(event)
-                if day == 1 then
-                    table.insert(day1Events, event)
-                else
-                    table.insert(day2Events, event)
-                end
-            end
+            eventIds[itemId] = true
+        end
+    end
+
+    -- Single scan to get all saved events
+    local events = EventStore.getEventsById(eventIds)
+
+    -- Split by day
+    local day1Events = {}
+    local day2Events = {}
+    for _, event in ipairs(events) do
+        local day = EventCell.getDayFromEvent(event)
+        if day == 1 then
+            table.insert(day1Events, event)
+        else
+            table.insert(day2Events, event)
         end
     end
 

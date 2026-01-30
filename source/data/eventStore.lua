@@ -100,12 +100,13 @@ function EventStore.findFirstActiveEventIndex(category)
     return 1  -- Default to first event if all have ended
 end
 
--- Find event by ID
-function EventStore.getEventById(eventId)
+-- Find events by IDs (single scan, returns list)
+function EventStore.getEventsById(eventIds)
+    local results = {}
     for _, event in ipairs(EventStore.allEvents) do
-        if event.EVENT_ID == eventId then
-            return event
+        if eventIds[event.EVENT_ID] then
+            table.insert(results, event)
         end
     end
-    return nil
+    return results
 end

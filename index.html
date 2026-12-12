@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <title>Kurbelfahrplan</title>
-    <meta name="description" content="Kurbelfahrplan is a FOSDEM conference schedule app for your Playdate">
+    <meta name="description" content="Kurbelfahrplan is a 40c3 (40th Chaos Communication Congress) schedule app for your Playdate">
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/@picocss/pico/css/pico.classless.min.css"
@@ -22,88 +22,83 @@
 
   <body>
     <header>
+      <p><small>Previous Versions: <a href="fosdem/2026/">FOSDEM 2026</a></small></p>
       <hgroup>
         <h1>Kurbelfahrplan</h1>
-        <p>A fosdem schedule app for the Playdate.</p>
+        <p>A 40c3 schedule app for the Playdate.</p>
       </hgroup>
     </header>
     <main>
       <section>
 
-        <p><img alt="Screenshot of the playdate simulator with Kurbelfahrplan home screen" src="screenshots/landing.png" /></p>
-        <p><a href="https://codeberg.org/captn3m0/kurbelfahrplan/releases/download/latest/Kurbelfahrplan.pdx.zip"><img src="badge.png"></a></p>
+        <p><img alt="Playdate simulator showing the Kurbelfahrplan home screen with the 40c3 logo" src="screenshots/landing.png" /></p>
+        <p><a href="https://codeberg.org/captn3m0/kurbelfahrplan/releases/download/latest/Kurbelfahrplan.pdx.zip"><img alt="Download on Codeberg" src="badge.png"></a></p>
 
         <p>I also wrote a <a href="https://captnemo.in/blog/2026/01/27/kurbelfahrplan/">companion
-        blog post</a> about the making of the app</p>
+        blog post</a> about the making of the app for FOSDEM.</p>
 
         <h2>Features</h2>
         <ol>
-          <li>Browse the complete FOSDEM 2026 schedule</li>
+          <li>Browse the complete 40c3 schedule, by track, across all 4 days</li>
           <li>Save talks that you are interested in</li>
-          <li>Venue Maps in glorious black and white</li>
-          <li>Only see devrooms that you are interested in.</li>
-          <li>Stand Listings</li>
+          <li>Only see tracks that you are interested in</li>
+          <li>Filter talks by language (English, German)</li>
+          <li>QR codes linking to every talk on the Congress Hub</li>
         </ol>
 
         <h2>Installation</h2>
         <ul>
           <li>See the latest release on <a href="https://codeberg.org/captn3m0/kurbelfahrplan/releases/latest">Codeberg</a> to sideload</li>
-          <li>Build instructions are on <a href="https://codeberg.org/captn3m0/kurbelfahrplan/src/branch/main/HACKING.md">Codeberg</a></li>
+          <li>Build instructions are on <a href="https://codeberg.org/captn3m0/kurbelfahrplan/src/branch/40c3/HACKING.md">Codeberg</a></li>
           <li>See <a href="https://help.play.date/games/sideloading/">playdate docs on how to sideload</a></li>
         </ul>
         <h2>Screenshots</h2>
 
         <ul>
 
-          <figure><img src="screenshots/03.png" />
+          <figure><img alt="Schedule for the Security and Hacking track on Day 1, with arrows to switch tracks" src="screenshots/03.png" />
             <figcaption>
-                <p>Schedule View showing the Main Track</p>
+                <p>Schedule View showing the Security and Hacking track</p>
             </figcaption>
           </figure>
 
-          <figure><img src="screenshots/01.png" />
+          <figure><img alt="Home screen with the 40c3 logo and the Schedule, Saved, Tracks and About buttons" src="screenshots/01.png" />
             <figcaption>
                 <p>Home screen with all features</p>
             </figcaption>
           </figure>
 
-          <figure><img src="screenshots/04.png" />
+          <figure><img alt="Hardware track filtered to German talks, split into Day 1, Day 2 and Day 3" src="screenshots/04.png" />
             <figcaption>
-                <p>Settings menu showing the toggle to see different days of the schedule</p>
+                <p>Hardware track with the language filter set to German</p>
             </figcaption>
           </figure>
 
-          <figure><img src="screenshots/05.png" />
+          <figure><img alt="Talk details for An Open Book: The Security of the Amazon Kindle, in room fork, in English, with a QR code" src="screenshots/05.png" />
             <figcaption>
-                <p>Talk Details page with QR code of the talk, location and details.</p>
+                <p>Talk Details page with QR code of the talk, room, language and details.</p>
             </figcaption>
           </figure>
 
-          <figure><img src="screenshots/09.png" />
+          <figure><img alt="Talk details for A SpaceX Odyssey: Hacking the Starlink User Terminal, scrolled down the abstract" src="screenshots/09.png" />
             <figcaption>
-                <p>Talk details page with the KDE@30 talk, showing the summary and a scrollbar</p>
+                <p>Talk details page for the Starlink talk, showing the abstract and a scrollbar</p>
             </figcaption>
           </figure>
 
-          <figure><img src="screenshots/06.png" />
+          <figure><img alt="Tracks filter with radio buttons for each track, two of them turned off" src="screenshots/06.png" />
             <figcaption>
-                <p>Devroom configuration page to hide specific devrooms from your list</p>
+                <p>Track configuration page to hide specific tracks from your list</p>
             </figcaption>
           </figure>
 
-          <figure><img src="screenshots/07.png" />
+          <figure><img alt="Saved talks grouped by day, including the Opening Ceremony and Hacker Jeopardy" src="screenshots/07.png" />
             <figcaption>
-                <p>Map view showing the venue map.</p>
+                <p>Saved talks across all days</p>
             </figcaption>
           </figure>
 
-          <figure><img src="screenshots/08.png" />
-            <figcaption>
-                <p>Stand Listings view showing the Stands in AW Building Level 1</p>
-            </figcaption>
-          </figure>
-
-          <figure><img src="screenshots/02.png" />
+          <figure><img alt="About page for Kurbelfahrplan with a QR code" src="screenshots/02.png" />
             <figcaption>
                 <p>About page</p>
             </figcaption>
@@ -111,18 +106,12 @@
 
         </ul>
 
-        <h2>Known Issues</h2>
-        <ol>
-          <li>Not all buildings are covered in maps</li>
-          <li>No alt-text on the website</li>
-        </ol>
-
         <h2>Meta</h2>
         <p>
           Licensed under the Beerware license. Made by Nemo. <br>
           Made with help from Claude Code (Opus) in Berlin. <br>
-          Come find the author at the FOSS United + FLOSS/fund booth in Building K, Level 2 for an easter egg!<br>
-          Please send bug reports to <a href="https://captnemo.in/contact/">Nemo</a>. 
+          Shake your Playdate for an easter egg!<br>
+          Please send bug reports to <a href="https://captnemo.in/contact/">Nemo</a>.
         </p>
 
       </section>

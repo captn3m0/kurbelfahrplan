@@ -6,12 +6,17 @@ Kurbelfahrplan.pdx: source/schedule.json
 Kurbelfahrplan.pdx.zip: Kurbelfahrplan.pdx
 	zip -r $@ Kurbelfahrplan.pdx
 
+DOCS_DIR ?= /tmp/kurbelfahrplan-docs
+DOCS_REMOTE ?= git@github.com:captn3m0/kurbelfahrplan.git
+
+# Publish site/ as a new commit on gh-pages, keeping its history
 docs:
-	rm -rf /tmp/kurbelfahrplan-docs
-	mkdir -p /tmp/kurbelfahrplan-docs
-	git init -q /tmp/kurbelfahrplan-docs
-	git filter-repo --subdirectory-filter site --target /tmp/kurbelfahrplan-docs
-	cd /tmp/kurbelfahrplan-docs && git remote add origin git@github.com:captn3m0/kurbelfahrplan.git && git push --force origin main:gh-pages
+	rm -rf $(DOCS_DIR)
+	git clone -q --branch gh-pages --single-branch $(DOCS_REMOTE) $(DOCS_DIR)
+	rsync -a --delete --exclude .git site/ $(DOCS_DIR)/
+	cd $(DOCS_DIR) && git add -A && \
+		if git diff --cached --quiet; then echo "Website already up to date"; \
+		else git commit -q -m "[site] Publish from $$(git -C $(CURDIR) rev-parse --short HEAD)" && git push origin gh-pages; fi
 
 clean:
 	rm -rf Kurbelfahrplan.pdx*
@@ -20,4 +25,4 @@ clean:
 source/schedule.json:
 	uv run scripts/fetch_schedule.py
 
-.PHONY: clean
+.PHONY: clean docs

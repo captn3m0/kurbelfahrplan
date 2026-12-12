@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Kurbelfahrplan</title>
+    <meta name="description" content="Kurbelfahrplan is a FOSDEM conference schedule app for your Playdate">
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@sveti/blades@3.1.4/css/blades.min.css"
+      integrity="sha384-arAg3uM2rg81OkQVk83+ZlaSmPQvDeFyawqOyknZ1+qaSTDBCpVipaod++5sWPgs"
+      crossorigin="anonymous"
+    >
+    <style>
+      /* Lighter dark mode than the Blades default */
+      :root, :host {
+        --pico-background-color: light-dark(#fff, #252b37);
+        --pico-color: light-dark(#373c44, #d5dae3);
+        --pico-muted-color: light-dark(#646b79, #a0a8b8);
+        --pico-muted-border-color: light-dark(#e7eaf0, #3a4252);
+        --pico-code-background-color: light-dark(#f3f5f7, #2e3542);
+        --pico-card-background-color: light-dark(#fff, #2b3240);
+      }
+    </style>
+    <meta name="author" content="Nemo">
+    <meta name="robots" content="index, follow">
+
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://captnemo.in/kurbelfahrplan/fosdem/2026/screenshots/landing.png">
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:image" content="https://captnemo.in/kurbelfahrplan/fosdem/2026/screenshots/landing.png" />
+
+  </head>
+
+  <body>
+    <header class="container">
+      <hgroup>
+        <h1>Kurbelfahrplan</h1>
+        <p>A fosdem schedule app for the Playdate.</p>
+      </hgroup>
+    </header>
+    <main class="container">
+      <section>
+
+        <p><img alt="Screenshot of the playdate simulator with Kurbelfahrplan home screen" src="screenshots/landing.png" /></p>
+        <p><a href="https://codeberg.org/captn3m0/kurbelfahrplan/releases/download/v1.0.6/Kurbelfahrplan.pdx.zip"><img src="badge.png"></a></p>
+
+        <p>I also wrote a <a href="https://captnemo.in/blog/2026/01/27/kurbelfahrplan/">companion
+        blog post</a> about the making of the app</p>
+
+        <h2>Features</h2>
+        <ol>
+          <li>Browse the complete FOSDEM 2026 schedule</li>
+          <li>Save talks that you are interested in</li>
+          <li>Venue Maps in glorious black and white</li>
+          <li>Only see devrooms that you are interested in.</li>
+          <li>Stand Listings</li>
+        </ol>
+
+        <h2>Installation</h2>
+        <ul>
+          <li>See the <a href="https://codeberg.org/captn3m0/kurbelfahrplan/releases/tag/v1.0.6">FOSDEM 2026 release (v1.0.6)</a> on Codeberg to sideload</li>
+          <li>Build instructions are on <a href="https://codeberg.org/captn3m0/kurbelfahrplan/src/tag/v1.0.6/HACKING.md">Codeberg</a></li>
+          <li>See <a href="https://help.play.date/games/sideloading/">playdate docs on how to sideload</a></li>
+        </ul>
+        <h2>Screenshots</h2>
+
+        <ul>
+
+          <figure><img src="screenshots/03.png" />
+            <figcaption>
+                <p>Schedule View showing the Main Track</p>
+            </figcaption>
+          </figure>
+
+          <figure><img src="screenshots/01.png" />
+            <figcaption>
+                <p>Home screen with all features</p>
+            </figcaption>
+          </figure>
+
+          <figure><img src="screenshots/04.png" />
+            <figcaption>
+                <p>Settings menu showing the toggle to see different days of the schedule</p>
+            </figcaption>
+          </figure>
+
+          <figure><img src="screenshots/05.png" />
+            <figcaption>
+                <p>Talk Details page with QR code of the talk, location and details.</p>
+            </figcaption>
+          </figure>
+
+          <figure><img src="screenshots/09.png" />
+            <figcaption>
+                <p>Talk details page with the KDE@30 talk, showing the summary and a scrollbar</p>
+            </figcaption>
+          </figure>
+
+          <figure><img src="screenshots/06.png" />
+            <figcaption>
+                <p>Devroom configuration page to hide specific devrooms from your list</p>
+            </figcaption>
+          </figure>
+
+          <figure><img src="screenshots/07.png" />
+            <figcaption>
+                <p>Map view showing the venue map.</p>
+            </figcaption>
+          </figure>
+
+          <figure><img src="screenshots/08.png" />
+            <figcaption>
+                <p>Stand Listings view showing the Stands in AW Building Level 1</p>
+            </figcaption>
+          </figure>
+
+          <figure><img src="screenshots/02.png" />
+            <figcaption>
+                <p>About page</p>
+            </figcaption>
+          </figure>
+
+        </ul>
+
+        <h2>Known Issues</h2>
+        <ol>
+          <li>Not all buildings are covered in maps</li>
+          <li>No alt-text on the website</li>
+        </ol>
+
+        <h2>Meta</h2>
+        <p>
+          Licensed under the Beerware license. Made by Nemo. <br>
+          Made with help from Claude Code (Opus) in Berlin. <br>
+          Come find the author at the FOSS United + FLOSS/fund booth in Building K, Level 2 for an easter egg!<br>
+          Please send bug reports to <a href="https://captnemo.in/contact/">Nemo</a>. 
+        </p>
+
+      </section>
+    </main>
+    <footer class="container">
+      <small
+        >Website Built with <a href="https://blades.dev">Blades</a> •
+        <a href="https://codeberg.org/captn3m0/kurbelfahrplan"
+          >Source code</a
+        ></small
+      >
+    </footer>
+  </body>
+</html>

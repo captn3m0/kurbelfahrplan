@@ -52,8 +52,10 @@ Source API: https://api.events.ccc.de/congress/2026/schedule.json
 
 ## Website
 
-The website lives in `site/`. It is published using GitHub pages
-with `make docs`. You need write access to the GitHub repo.
+The website lives in `site/` (40c3 at the root, older editions under
+`site/fosdem/2026/`). `make docs` clones the `gh-pages` branch, syncs
+`site/` into it and pushes a normal commit. You need write access to
+the GitHub repo.
 
 ## Application Flow
 

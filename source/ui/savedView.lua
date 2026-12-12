@@ -40,28 +40,13 @@ function SavedView.refresh()
     -- Single scan to get all saved events
     local events = EventStore.getEventsById(eventIds)
 
-    -- Split by day
-    local day1Events = {}
-    local day2Events = {}
-    for _, event in ipairs(events) do
-        local day = EventCell.getDayFromEvent(event)
-        if day == 1 then
-            table.insert(day1Events, event)
-        else
-            table.insert(day2Events, event)
-        end
-    end
-
-    -- Sort by start time
-    local function sortByTime(a, b)
+    table.sort(events, function(a, b)
         return (a.DTSTART_epoch or 0) < (b.DTSTART_epoch or 0)
-    end
-    table.sort(day1Events, sortByTime)
-    table.sort(day2Events, sortByTime)
+    end)
 
-    -- Build sections (always show both days for saved view)
+    -- Saved view always shows every day
     sectionEvents, sectionCount = EventCell.configureSections(
-        SavedView.gridview, day1Events, day2Events, State.DAY_FILTER_BOTH
+        SavedView.gridview, EventCell.splitByDay(events), nil
     )
 
     -- Select first item

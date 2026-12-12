@@ -25,7 +25,7 @@ InputHandlers.mainMenuHandlers = {
             SavedView.refresh()
             playdate.inputHandlers.pop()
             playdate.inputHandlers.push(InputHandlers.savedHandlers)
-        elseif item == "DEVROOMS" then
+        elseif item == "TRACKS" then
             State.currentState = State.DEVROOMS_VIEW
             DevroomsFilter.show()
             playdate.inputHandlers.pop()
@@ -47,7 +47,7 @@ InputHandlers.mainMenuHandlers = {
                 id = "ABOUT",
                 title = "Kurbelfahrplan",
                 subtitle = nil,
-                description = "Kurbelfahrplan is a FOSDEM schedule app for the Playdate made by Nemo. Made with help from Claude Code with lots of <3 in Berlin.\n\nCome find the author at the FOSS United + FLOSS/fund booth in Building K, Level 2 for an easter egg!",
+                description = "Kurbelfahrplan is a 40c3 schedule app for the Playdate made by Nemo. Made with help from Claude Code with lots of <3 in Berlin.\n\nSee you at the 40th Chaos Communication Congress in Hamburg!",
                 saveAble = false,
             })
             playdate.inputHandlers.pop()

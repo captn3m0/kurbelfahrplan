@@ -2,10 +2,6 @@
 
 local gfx <const> = playdate.graphics
 
--- Day constants (FOSDEM 2026: Jan 31 = Day 1, Feb 1 = Day 2)
-local DAY1_MONTH <const> = 1   -- January
-local DAY2_MONTH <const> = 2   -- February
-
 EventCell = {
     timeFont = nil,
     regularFont = nil,
@@ -56,12 +52,7 @@ end
 
 -- Draw a day section header
 function EventCell.drawSectionHeader(sectionEvents, x, y, width, height)
-    local dayNumber = 1
-    if sectionEvents and sectionEvents[1] and sectionEvents[1].DTSTART then
-        dayNumber = (sectionEvents[1].DTSTART.month == DAY2_MONTH) and 2 or 1
-    end
-
-    local dayText = "Day " .. dayNumber
+    local dayText = "Day " .. EventCell.getDayFromEvent(sectionEvents and sectionEvents[1])
     gfx.setColor(gfx.kColorBlack)
     gfx.fillRect(x, y, width, height)
     gfx.setImageDrawMode(gfx.kDrawModeFillWhite)
@@ -69,55 +60,34 @@ function EventCell.drawSectionHeader(sectionEvents, x, y, width, height)
     gfx.setImageDrawMode(gfx.kDrawModeCopy)
 end
 
--- Get day number from event (1 or 2)
 function EventCell.getDayFromEvent(event)
-    if event and event.DTSTART and event.DTSTART.month then
-        return (event.DTSTART.month == DAY2_MONTH) and 2 or 1
-    end
-    return 1
+    return (event and event.DAY) or 1
 end
 
--- Split events into day1 and day2 tables
+-- Split events into one list per conference day
 function EventCell.splitByDay(events)
-    local day1Events = {}
-    local day2Events = {}
-
+    local byDay = {}
+    for i = 1, #Config.DAYS do
+        byDay[i] = {}
+    end
     for _, event in ipairs(events) do
-        if event.DTSTART and event.DTSTART.month then
-            if event.DTSTART.month == DAY1_MONTH then
-                table.insert(day1Events, event)
-            elseif event.DTSTART.month == DAY2_MONTH then
-                table.insert(day2Events, event)
-            end
+        local list = byDay[EventCell.getDayFromEvent(event)]
+        if list then
+            table.insert(list, event)
         end
     end
-
-    return day1Events, day2Events
+    return byDay
 end
 
--- Configure gridview sections from day-split events
-function EventCell.configureSections(gridview, day1Events, day2Events, dayFilter)
+-- Configure gridview sections from day-split events (filterDay nil = all days)
+function EventCell.configureSections(gridview, byDay, filterDay)
     local sectionEvents = {}
     local sectionCount = 0
 
-    if dayFilter == State.DAY_FILTER_BOTH then
-        if #day1Events > 0 then
+    for day, events in ipairs(byDay) do
+        if #events > 0 and (filterDay == nil or filterDay == day) then
             sectionCount = sectionCount + 1
-            sectionEvents[sectionCount] = day1Events
-        end
-        if #day2Events > 0 then
-            sectionCount = sectionCount + 1
-            sectionEvents[sectionCount] = day2Events
-        end
-    elseif dayFilter == State.DAY_FILTER_DAY1 then
-        if #day1Events > 0 then
-            sectionCount = 1
-            sectionEvents[1] = day1Events
-        end
-    elseif dayFilter == State.DAY_FILTER_DAY2 then
-        if #day2Events > 0 then
-            sectionCount = 1
-            sectionEvents[1] = day2Events
+            sectionEvents[sectionCount] = events
         end
     end
 

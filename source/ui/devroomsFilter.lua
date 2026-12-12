@@ -144,7 +144,7 @@ function DevroomsFilter.draw()
     gfx.setColor(gfx.kColorBlack)
     gfx.fillRect(0, 0, Config.SCREEN_WIDTH, Config.HEADER_HEIGHT)
     gfx.setImageDrawMode(gfx.kDrawModeFillWhite)
-    gfx.drawTextAligned("Devrooms Filter", 200, 8, kTextAlignment.center)
+    gfx.drawTextAligned("Tracks Filter", 200, 8, kTextAlignment.center)
 
     -- Instructions
     gfx.setImageDrawMode(gfx.kDrawModeCopy)

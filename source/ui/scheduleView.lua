@@ -36,9 +36,8 @@ function ScheduleView.updateRowCount()
     end
 
     local allEvents = EventStore.getEventsForCategory(category)
-    local day1Events, day2Events = EventCell.splitByDay(allEvents)
     sectionEvents, sectionCount = EventCell.configureSections(
-        ScheduleView.gridview, day1Events, day2Events, State.dayFilter
+        ScheduleView.gridview, EventCell.splitByDay(allEvents), State.getFilterDay()
     )
 end
 

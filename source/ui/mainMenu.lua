@@ -2,7 +2,7 @@
 
 MainMenu = {
     gridview = nil,
-    menuItems = { "SCHEDULE", "SAVED", "DEVROOMS", "MAPS", "STANDS", "ABOUT" },
+    menuItems = { "SCHEDULE", "SAVED", "TRACKS", "ABOUT" },
     font = nil,
 }
 

@@ -1,4 +1,4 @@
--- FOSDEM 2026 Playdate Schedule Reader
+-- 40c3 Playdate Schedule Reader
 -- Main entry point
 
 -- Import CoreLibs
@@ -43,7 +43,7 @@ local shaker = nil
 local function setupSystemMenu()
     local menu = playdate.getSystemMenu()
 
-    menu:addOptionsMenuItem("Days", {"Both", "Day 1", "Day 2"}, State.dayFilter, function(value)
+    menu:addOptionsMenuItem("Days", State.getDayFilterOptions(), State.dayFilter, function(value)
         State.dayFilter = value
         Persistence.saveDayFilter(value)
 
@@ -104,14 +104,6 @@ end
 
 -- Application setup (called at load time - no network requests allowed here)
 local function setup()
-    -- Validate timezone
-    if not isValidTimezone() then
-        State.currentState = State.TIMEZONE_ERROR
-        needsInitialization = false
-        print("Invalid timezone detected")
-        return
-    end
-
     Abstracts.load()
 
     -- Load settings before setting up menu (need dayFilter value)

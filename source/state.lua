@@ -1,9 +1,5 @@
 -- Application state management
 
--- FOSDEM 2026 dates
-local DAY1_MONTH, DAY1_DATE = 1, 31  -- Jan 31
-local DAY2_MONTH, DAY2_DATE = 2, 1   -- Feb 1
-
 State = {
     -- Application states
     LOADING = "loading",
@@ -22,16 +18,14 @@ State = {
     previousState = nil,
 
     -- Day filter options
-    DAY_FILTER_BOTH = "Both",
-    DAY_FILTER_DAY1 = "Day 1",
-    DAY_FILTER_DAY2 = "Day 2",
+    DAY_FILTER_ALL = "All",
 
     -- Current state
     currentState = "main_menu",
     currentCategoryIndex = 1,
     visibleCategoryIndex = 1,
     hiddenCategories = {},
-    dayFilter = "Both",  -- "Both", "Day 1", or "Day 2"
+    dayFilter = "All",  -- "All" or "Day N"
 }
 
 function State.init()
@@ -42,17 +36,37 @@ function State.init()
     State.dayFilter = Persistence.loadDayFilter()
 end
 
--- Get current day (1 or 2), defaults to 1 if not during FOSDEM
+function State.getDayFilterOptions()
+    local options = { State.DAY_FILTER_ALL }
+    for i = 1, #Config.DAYS do
+        table.insert(options, "Day " .. i)
+    end
+    return options
+end
+
+function State.isValidDayFilter(value)
+    for _, option in ipairs(State.getDayFilterOptions()) do
+        if option == value then return true end
+    end
+    return false
+end
+
+-- Day number selected by the filter, or nil for all days
+function State.getFilterDay()
+    return tonumber(string.match(State.dayFilter or "", "^Day (%d+)$"))
+end
+
+-- Get current conference day, defaults to 1 outside the congress
 function State.getToday()
     local now = playdate.getTime()
-    if now.month == DAY1_MONTH and now.day == DAY1_DATE then
-        return 1
-    elseif now.month == DAY2_MONTH and now.day == DAY2_DATE then
-        return 2
-    else
-        -- Not during FOSDEM, default to Day 1 for testing
-        return 1
+    local epoch = playdate.epochFromTime(now) - Config.DAY_ROLLOVER_HOUR * 3600
+    local shifted = playdate.timeFromEpoch(epoch, 0)
+    for i, d in ipairs(Config.DAYS) do
+        if shifted.month == d.month and shifted.day == d.day then
+            return i
+        end
     end
+    return 1
 end
 
 function State.getCurrentCategory()
@@ -63,12 +77,9 @@ end
 function State.isCategoryVisible(category)
     if not category then return false end
     if State.hiddenCategories[category] then return false end
-    if State.dayFilter ~= State.DAY_FILTER_BOTH then
-        -- Only show categories with events on the selected day
-        local day = (State.dayFilter == State.DAY_FILTER_DAY1) and 1 or 2
-        if not EventStore.categoryHasEventsOnDay(category, day) then
-            return false
-        end
+    local day = State.getFilterDay()
+    if day and not EventStore.categoryHasEventsOnDay(category, day) then
+        return false
     end
     return true
 end

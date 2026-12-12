@@ -1,4 +1,4 @@
--- Configuration constants for FOSDEM Schedule app
+-- Configuration constants for the 40c3 Schedule app
 
 Config = {
     -- UI dimensions
@@ -12,7 +12,16 @@ Config = {
     CET_OFFSET_SECONDS = 3600,  -- 1 hour in seconds for CET
 
     -- Special categories
-    MAIN_TRACK = "Main Track",
+    MAIN_TRACK = "Chaos Community Creations",
+
+    -- Conference days (40c3, Hamburg); events before rollover belong to the previous day
+    DAYS = {
+        { month = 12, day = 27 },
+        { month = 12, day = 28 },
+        { month = 12, day = 29 },
+        { month = 12, day = 30 },
+    },
+    DAY_ROLLOVER_HOUR = 6,
 
     -- Crank sensitivity
     CRANK_THRESHOLD = 30,  -- degrees per category switch

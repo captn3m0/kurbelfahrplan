@@ -28,8 +28,8 @@ end
 
 function Persistence.loadDayFilter()
     local data = playdate.datastore.read(SETTINGS_KEY)
-    if data and data.dayFilter then
+    if data and data.dayFilter and State.isValidDayFilter(data.dayFilter) then
         return data.dayFilter
     end
-    return "Both"  -- Default to showing both days
+    return State.DAY_FILTER_ALL
 end

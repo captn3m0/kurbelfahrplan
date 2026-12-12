@@ -2,141 +2,101 @@
 # requires-python = ">=3.14"
 # dependencies = [
 #   "unidecode",
+#   "beautifulsoup4",
 # ]
 # ///
 
-
 """
-Fetch FOSDEM 2026 schedule and convert to compact JSON format.
-Zero dependencies - uses only Python stdlib.
+Fetch the 40c3 schedule from the CCC hub API and write:
 
-Output format: Array of arrays, each event is:
-[ID, SUMMARY, CATEGORY, LOCATION, DTSTART, DTEND]
-
-ID is extracted from URL: https://fosdem.org/2026/schedule/event/L3BK7S-... -> L3BK7S
+source/schedule.json  [ID, SUMMARY, CATEGORY, LOCATION, DTSTART, DTEND, DAY]
+source/abstracts.json {ID: abstract}
+source/qr/<ID>.png    QR code of the event URL (needs qrencode)
 """
 
-import urllib.request
 import json
-import re
-import ssl
+import shutil
+import subprocess
+import urllib.request
+from datetime import datetime, timedelta
 from pathlib import Path
-import functools
+from zoneinfo import ZoneInfo
 
-
-def fetch_ics(url):
-    """Fetch ICS file from URL."""
-    # Create SSL context that doesn't verify (for simplicity)
-    ctx = ssl.create_default_context()
-
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, context=ctx) as response:
-        return response.read().decode("utf-8")
-
+from bs4 import BeautifulSoup
 from unidecode import unidecode
 
+URL = "https://api.events.ccc.de/congress/2026/schedule.json"
+TZ = ZoneInfo("Europe/Berlin")
+SOURCE = Path(__file__).resolve().parent.parent / "source"
 
 
+def clean(text):
+    text = BeautifulSoup(text or "", "html.parser").get_text(separator=" ")
+    return " ".join(unidecode(text).split())
 
 
-
-def parse_ics_line(line):
-    """Parse a single ICS line into key, value."""
-    # Handle lines with parameters like DTSTART;TZID=Europe-Brussels:20260201T090000
-    if ":" not in line:
-        return None, None
-
-    colon_pos = line.index(":")
-    key_part = line[:colon_pos]
-    value = line[colon_pos + 1:]
-
-    # Extract just the key name (before any semicolon)
-    if ";" in key_part:
-        key = key_part[:key_part.index(";")]
-    else:
-        key = key_part
-
-    return key, value
+def fmt(dt):
+    return dt.astimezone(TZ).strftime("%Y%m%dT%H%M%S")
 
 
-def extract_event_id(url):
-    """Extract event ID from URL like /event/L3BK7S-something/ -> L3BK7S"""
-    match = re.search(r"/event/([^-/]+)-", url)
-    if match:
-        return match.group(1)
-    return None
+def times(e):
+    start = datetime.fromisoformat(e["date"])
+    hours, minutes = map(int, e["duration"].split(":"))
+    return start, start + timedelta(hours=hours, minutes=minutes)
 
-@functools.cache
-def clean_string(str):
-    return unidecode(str)
 
-def parse_ics(content):
-    """Parse ICS content and return list of events."""
-    events = []
-    current_event = None
+def event_id(e):
+    return e.get("code") or str(e["id"])
 
-    for line in content.splitlines():
-        line = line.strip()
 
-        if line == "BEGIN:VEVENT":
-            current_event = {}
-        elif line == "END:VEVENT":
-            if current_event:
+def abstract(e):
+    parts = [clean(e.get("abstract")), clean(e.get("description"))]
+    return "\n\n".join(p for p in parts if p)
 
-                def fix_location(location):
-                    if '(' in location:
-                        return location.split('(')[0].strip()
-                    return location
-                # Only include events with a valid ID
-                if current_event.get("ID"):
-                    # Format: [ID, SUMMARY, CATEGORIES, LOCATION, DTSTART, DTEND]
-                    event_array = [
-                        current_event.get("ID", ""),
-                        clean_string(current_event.get("SUMMARY", "")),
-                        clean_string(current_event.get("CATEGORIES", "")),
-                        clean_string(fix_location(current_event.get("LOCATION", ""))),
-                        current_event.get("DTSTART", ""),
-                        current_event.get("DTEND", ""),
-                    ]
-                    events.append(event_array)
-            current_event = None
-        elif current_event is not None:
-            key, value = parse_ics_line(line)
-            if key and value:
-                if key == "URL":
-                    event_id = extract_event_id(value)
-                    if event_id:
-                        current_event["ID"] = event_id
-                elif key in ("SUMMARY", "CATEGORIES", "LOCATION", "DTSTART", "DTEND"):
-                    current_event[key] = value
 
-    return events
+def write_qr(path, url):
+    subprocess.run(["qrencode", "-l", "L", "-s", "2", "-m", "1", "-o", str(path), url], check=True)
 
 
 def main():
-    script_dir = Path(__file__).parent
-    project_dir = script_dir.parent
-    output_file = project_dir / "source" / "schedule.json"
+    req = urllib.request.Request(URL, headers={"User-Agent": "kurbelfahrplan"})
+    with urllib.request.urlopen(req) as r:
+        conference = json.load(r)["schedule"]["conference"]
 
-    url = "https://fosdem.org/2026/schedule/ical"
+    events, abstracts, urls = [], {}, {}
+    for day in conference["days"]:
+        for room, room_events in day["rooms"].items():
+            for e in room_events:
+                eid = event_id(e)
+                start, end = times(e)
+                events.append([
+                    eid,
+                    clean(e["title"]),
+                    clean(e.get("track") or room),
+                    clean(room),
+                    fmt(start),
+                    fmt(end),
+                    day["index"],
+                ])
+                if text := abstract(e):
+                    abstracts[eid] = text
+                urls[eid] = e["url"]
 
-    print(f"Fetching {url}...")
-    content = fetch_ics(url)
-    print(f"Downloaded {len(content)} bytes")
+    events.sort(key=lambda e: (e[4], e[0]))
+    (SOURCE / "schedule.json").write_text(json.dumps(events, separators=(",", ":")))
+    (SOURCE / "abstracts.json").write_text(json.dumps(abstracts, indent=1))
 
-    print("Parsing ICS...")
-    events = parse_ics(content)
-    print(f"Parsed {len(events)} events")
+    qr_dir = SOURCE / "qr"
+    about = qr_dir / "ABOUT.png"
+    keep = about.read_bytes() if about.exists() else None
+    shutil.rmtree(qr_dir, ignore_errors=True)
+    qr_dir.mkdir()
+    if keep:
+        about.write_bytes(keep)
+    for eid, url in urls.items():
+        write_qr(qr_dir / f"{eid}.png", url)
 
-    # Sort by DTSTART (index 4)
-    events.sort(key=lambda e: e[4])
-
-    print(f"Writing to {output_file}...")
-    with open(output_file, "w", encoding="utf-8") as f:
-        json.dump(events, f, separators=(",", ":"))
-
-    file_size = output_file.stat().st_size
-    print(f"Done! Output: {file_size} bytes ({file_size / 1024:.1f} KB)")
+    print(f"{len(events)} events, {len(abstracts)} abstracts, {len(urls)} QR codes")
 
 
 if __name__ == "__main__":

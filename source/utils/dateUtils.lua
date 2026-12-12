@@ -36,13 +36,10 @@ function formatTimeForDisplay(timeTable)
     if playdate.shouldDisplay24HourTime() then
         return string.format("%02d%02d", timeTable.hour, timeTable.minute)
     else
-        local hour = timeTable.hour
-        if hour >= 13 then
-            hour = hour - 12
-        end
-        local suffix = "A"
-        if hour >= 12 then
-            suffix = "P"
+        local suffix = (timeTable.hour >= 12) and "P" or "A"
+        local hour = timeTable.hour % 12
+        if hour == 0 then
+            hour = 12
         end
         return string.format("%02d%02d%s", hour, timeTable.minute, suffix)
     end

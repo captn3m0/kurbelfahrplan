@@ -1,6 +1,6 @@
 PLAYDATE_SDK_PATH ?= /opt/playdate-sdk
 
-Kurbelfahrplan.pdx: source/schedule.json source/abstracts.json source/qr
+Kurbelfahrplan.pdx: source/schedule.json
 	$(PLAYDATE_SDK_PATH)/bin/pdc source $@
 
 Kurbelfahrplan.pdx.zip: Kurbelfahrplan.pdx
@@ -16,12 +16,8 @@ docs:
 clean:
 	rm -rf Kurbelfahrplan.pdx*
 
-# Generate schedule from FOSDEM ICS
+# Generate schedule, abstracts and QR codes from the 40c3 hub API (needs qrencode)
 source/schedule.json:
-	python3 scripts/fetch_schedule.py
-
-# Generate abstracts from sojourner JSON
-source/abstracts.json:
-	uv run scripts/abstracts.py
+	uv run scripts/fetch_schedule.py
 
 .PHONY: clean

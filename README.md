@@ -1,7 +1,9 @@
 # Kurbelfahrplan
 
 
-A fosdem schedule app for the Playdate.
+A 40c3 (40th Chaos Communication Congress) schedule app for the Playdate.
+
+This is the `40c3` branch. The FOSDEM 2026 edition lives on `main`.
 
 ![Playdate showing Kurbelfahrplan](site/screenshots/landing.png)
 
@@ -9,11 +11,9 @@ A fosdem schedule app for the Playdate.
 
 ## Features
 
-1.  Browse the complete FOSDEM 2026 schedule
+1.  Browse the complete 40c3 schedule, by track, across all 4 days
 2.  Save talks that you are interested in
-3.  Venue Maps in glorious black and white
-4.  Only see devrooms that you are interested in.
-5.  Stand Listings
+3.  Only see tracks that you are interested in.
 
 ## Download
 

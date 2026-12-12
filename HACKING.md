@@ -2,7 +2,7 @@
 
 ## Overview
 
-Playdate application for browsing FOSDEM 2026 schedule. Pre-processes schedule data via Python scripts, displays events by category/room with QR codes for event URLs.
+Playdate application for browsing the 40c3 schedule. Pre-processes the CCC hub API via a Python script, displays events by track with QR codes for event URLs.
 
 ## Directory Structure
 
@@ -30,12 +30,13 @@ source/
   input/
     inputHandlers.lua   D-pad, crank, button handlers for each view
 scripts/
-  fetch_schedule.py     Downloads ICS, outputs compact JSON
+  fetch_schedule.py     Fetches hub schedule.json, writes schedule, abstracts, QR codes
 ```
 
 ## Data Files (in source/)
 
-- `schedule.json` - Compact event array: [ID, SUMMARY, CATEGORY, LOCATION, DTSTART, DTEND]
+- `schedule.json` - Compact event array: [ID, SUMMARY, CATEGORY, LOCATION, DTSTART, DTEND, DAY]
+  - CATEGORY is the track (room name when the event has no track), DAY is the conference day index
 - `abstracts.json` - Map of event ID to plain text abstract
 - `qr/*.png` - Pre-generated QR codes named by event ID and for the ABOUT page
 
@@ -43,9 +44,10 @@ scripts/
 
 Run `make`. You will need `pdc` installed. Set the `PLAYDATE_SDK_PATH`.
 
-1. Run `make source/schedule.json` to generate schedule.json
-2. Run `source/abstracts.json` to generate abstracts.json (requires fosdem-2026.json)
-4. Compile with `pdc source kurbelfahrplan.pdx` or `make`
+1. Run `make source/schedule.json` to generate schedule.json, abstracts.json and qr/ (needs `qrencode`)
+2. Compile with `pdc source kurbelfahrplan.pdx` or `make`
+
+Source API: https://api.events.ccc.de/congress/2026/schedule.json
 
 ## Website
 
@@ -57,10 +59,9 @@ with `make docs`. You need write access to the GitHub repo.
 ### Startup (main.lua)
 
 1. `setup()` called at load time
-2. Validates timezone (must be CET +01:00)
 3. Loads abstracts.json via `Abstracts.load()`
-4. Loads bothDays setting from persistence
-5. Sets up system menu (Both Days checkbox, Devrooms item)
+4. Loads dayFilter setting from persistence
+5. Sets up system menu (Days option: All, Day 1..Day 4)
 6. Calls `loadSchedule()` which parses schedule.json
 7. `EventStore.init()` organizes events by category
 8. `State.init()` loads hidden categories
@@ -86,7 +87,7 @@ Calls `playdate.timer.updateTimers()` for gridview animations.
 
 - `State.currentCategoryIndex` - Index into EventStore.categoryNames
 - `State.hiddenCategories` - Table of category names to hide
-- `State.bothDays` - Show all rooms or filter to today only
+- `State.dayFilter` - "All" or "Day N"; `State.getFilterDay()` returns N or nil
 - `State.getToday()` - Returns 1 or 2 (defaults to 1 outside FOSDEM dates)
 - `State.getVisibleCategories()` - Filters by hidden + day settings
 - `State.nextCategory()` / `State.previousCategory()` - Navigate with wraparound
@@ -95,7 +96,7 @@ Calls `playdate.timer.updateTimers()` for gridview animations.
 ### eventStore.lua
 
 - `EventStore.init(events)` - Builds category map, sorts events by time
-- `EventStore.categoryDays[cat]` - Tracks {day1=bool, day2=bool} per category
+- `EventStore.categoryDays[cat]` - Set of day indexes per category
 - `EventStore.getEventsForCategory(cat)` - Returns event list
 - `EventStore.categoryHasEventsOnDay(cat, day)` - For day filtering
 - `EventStore.findFirstActiveEventIndex(cat)` - First event where DTEND > now
@@ -111,9 +112,9 @@ Calls `playdate.timer.updateTimers()` for gridview animations.
 Shared utilities for drawing event cells and section headers:
 - `EventCell.init()` - Loads fonts
 - `EventCell.draw(event, selected, x, y, width, height)` - Draws event cell with time and summary
-- `EventCell.drawSectionHeader(events, x, y, width, height)` - Draws "Day 1"/"Day 2" header
-- `EventCell.splitByDay(events)` - Returns day1Events, day2Events tables
-- `EventCell.configureSections(gridview, day1, day2, filter)` - Sets up gridview sections
+- `EventCell.drawSectionHeader(events, x, y, width, height)` - Draws "Day N" header from event.DAY
+- `EventCell.splitByDay(events)` - Returns one event list per day
+- `EventCell.configureSections(gridview, byDay, filterDay)` - Sets up gridview sections
 
 ### scheduleView.lua
 
@@ -140,7 +141,7 @@ Three handler sets pushed/popped on stack:
 
 Single datastore key "settings" containing:
 - `hidden` - Table of hidden category names
-- `bothDays` - Boolean for day filter
+- `dayFilter` - "All" or "Day N" (invalid values reset to "All")
 
 ## Input Mapping
 
@@ -154,28 +155,28 @@ Single datastore key "settings" containing:
 - B Button: Close overlay
 - Crank: Scroll abstract text
 
-### Devrooms Filter
+### Tracks Filter
 - D-pad Up/Down: Navigate category list
 - A Button: Toggle category visibility
 - B Button: Close and return to schedule
 
 ## System Menu
 
-- "Both Days" (checkbox): Toggle day filtering
-- "Devrooms": Open category filter view
+- "Days" (options): All, Day 1..Day 4
+- Main menu "TRACKS": Open category filter view
 
 ## Date Handling
 
-FOSDEM 2026 dates:
-- Day 1: January 31 (day=31)
-- Day 2: February 1 (day=1)
+40c3 runs December 27-30, configured in `Config.DAYS`. Day membership comes
+from the DAY field, so 00:15 talks stay on the previous day. `State.getToday()`
+treats times before `Config.DAY_ROLLOVER_HOUR` (06:00) as the previous day.
 
-Events use format YYYYMMDDTHHMMSS (e.g., 20260201T090000).
+Events use format YYYYMMDDTHHMMSS (e.g., 20261227T110000) in Europe/Berlin.
 Parsed to table, converted to epoch via `playdate.epochFromTime()`.
 
 ## Timezone Requirement
 
-App requires CET (+01:00). Validated by comparing `epochFromTime()` and `epochFromGMTTime()` on same time table. Difference must equal 3600 seconds.
+The startup check is disabled on this branch. `isValidTimezone()` remains: comparing `epochFromTime()` and `epochFromGMTTime()` on same time table. Difference must equal 3600 seconds.
 
 ## Easter Eggs
 

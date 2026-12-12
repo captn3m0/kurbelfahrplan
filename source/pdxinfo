@@ -1,6 +1,6 @@
 name=Kurbelfahrplan
 author=Nemo
-description=Browse the FOSDEM 2026 conference schedule on your Playdate
+description=Browse the 40c3 (40th Chaos Communication Congress) schedule on your Playdate
 bundleID=in.captnemo.kurbelfahrplan
 version=1.0.6
 buildNumber=6

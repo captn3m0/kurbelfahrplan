@@ -12,7 +12,7 @@ State = {
     STANDS_VIEW = "stands_view",
     ABOUT_VIEW = "about_view",
     SAVED_VIEW = "saved_view",
-    INDIAFOSS_VIEW = "indiafoss_view",
+    BIRTHDAY_VIEW = "birthday_view",
 
     -- Track previous state for overlay returns
     previousState = nil,

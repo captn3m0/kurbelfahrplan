@@ -26,7 +26,7 @@ import "ui/devroomsFilter"
 import "ui/mapView"
 import "ui/standsView"
 import "ui/savedView"
-import "ui/indiaFossEasterEgg"
+import "ui/birthdayEasterEgg"
 import "input/inputHandlers"
 import "utils/shaker"
 
@@ -117,9 +117,9 @@ local function setup()
     setupSystemMenu()
 
     -- Initialize easter egg shaker
-    IndiaFossEasterEgg.init()
+    BirthdayEasterEgg.init()
     shaker = Shaker.new(function()
-        IndiaFossEasterEgg.show()
+        BirthdayEasterEgg.show()
     end, { sensitivity = Shaker.kSensitivityMedium, threshold = 0.5, samples = 40 })
     playdate.startAccelerometer()
     shaker:setEnabled(true)
@@ -169,8 +169,8 @@ function playdate.update()
         QROverlay.draw()
     elseif State.currentState == State.SAVED_VIEW then
         SavedView.draw()
-    elseif State.currentState == State.INDIAFOSS_VIEW then
-        IndiaFossEasterEgg.draw()
+    elseif State.currentState == State.BIRTHDAY_VIEW then
+        BirthdayEasterEgg.draw()
     end
 
     -- Update shaker for easter egg detection

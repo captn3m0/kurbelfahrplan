@@ -21,7 +21,7 @@ source/
     qrOverlay.lua       Popup showing summary, location, abstract, QR code
     devroomsFilter.lua  Category visibility toggle screen
     warningScreen.lua   Timezone error display
-    indiaFossEasterEgg.lua  Shake-triggered easter egg display
+    birthdayEasterEgg.lua   Shake-triggered birthday invite
     eventCell.lua       Shared event cell/section drawing utilities
   utils/
     dateUtils.lua       Time formatting (0900, 0900a/p)
@@ -77,7 +77,7 @@ Dispatches to appropriate draw function based on `State.currentState`:
 - `SCHEDULE_VIEW` -> `ScheduleView.draw()`
 - `QR_VIEW` -> `ScheduleView.draw()` + `QROverlay.draw()`
 - `DEVROOMS_VIEW` -> `DevroomsFilter.draw()`
-- `INDIAFOSS_VIEW` -> `IndiaFossEasterEgg.draw()`
+- `BIRTHDAY_VIEW` -> `BirthdayEasterEgg.draw()`
 
 Updates shake detection via `shaker:update()`.
 Calls `playdate.timer.updateTimers()` for gridview animations.
@@ -183,5 +183,5 @@ The startup check is disabled on this branch. `isValidTimezone()` remains: compa
 
 ## Easter Eggs
 
-### Shake to Show IndiaFOSS
-Shake the Playdate to display the IndiaFOSS 2026 promotional image. Uses `shaker.lua` for accelerometer-based shake detection. Image displays for 10 seconds with all input disabled, then returns to previous state automatically.
+### Shake for a Birthday Invite
+Shake the Playdate to see an invite to Nemo's birthday (29.12) with a Signal QR code (`images/signal.png`, made with `qrencode -l M -s 4 -m 1`). Uses `shaker.lua` for shake detection. Shows for 20 seconds with input disabled, then returns to the previous state.

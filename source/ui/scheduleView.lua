@@ -88,7 +88,21 @@ function ScheduleView.draw()
     if not State.isCategoryVisible(category) then
         category = "No tracks selected"
     end
-    gfx.drawTextInRect(category, 8, 2, Config.SCREEN_WIDTH - 16, Config.HEADER_HEIGHT - 4, nil, "...", kTextAlignment.left)
+    local fontHeight = gfx.getSystemFont():getHeight()
+    local textY = math.floor((Config.HEADER_HEIGHT - fontHeight) / 2)
+    local inset = 8
+
+    -- Arrows hint that left/right (or the crank) switches tracks
+    if State.getVisibleCategoryCount() > 1 then
+        local mid = Config.HEADER_HEIGHT / 2
+        local right = Config.SCREEN_WIDTH
+        gfx.setColor(gfx.kColorWhite)
+        gfx.fillTriangle(6, mid, 14, mid - 6, 14, mid + 6)
+        gfx.fillTriangle(right - 6, mid, right - 14, mid - 6, right - 14, mid + 6)
+        inset = 22
+    end
+
+    gfx.drawTextInRect(category, inset, textY, Config.SCREEN_WIDTH - inset * 2, fontHeight, nil, "...", kTextAlignment.center)
     gfx.setImageDrawMode(gfx.kDrawModeCopy)
 
     -- Draw gridview

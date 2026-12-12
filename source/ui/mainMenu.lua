@@ -4,6 +4,7 @@ MainMenu = {
     gridview = nil,
     menuItems = { "SCHEDULE", "SAVED", "TRACKS", "ABOUT" },
     font = nil,
+    image = nil,
 }
 
 local gfx <const> = playdate.graphics
@@ -15,6 +16,7 @@ local MENU_INSET = 20
 
 function MainMenu.init()
     MainMenu.font = gfx.font.new("fonts/quizshow")
+    MainMenu.image = gfx.image.new("images/menu")
 
     MainMenu.gridview = playdate.ui.gridview.new(120, MENU_CELL_HEIGHT + MENU_CELL_SPACING)
     MainMenu.gridview:setNumberOfRows(#MainMenu.menuItems)
@@ -55,7 +57,8 @@ end
 
 function MainMenu.draw()
     gfx.clear(gfx.kColorWhite)
-    local img = gfx.image.new("images/menu.png")
-    img:draw(0,0,gfx.kImageUnflipped)
+    if MainMenu.image then
+        MainMenu.image:draw(0, 0)
+    end
     MainMenu.gridview:drawInRect(230, 0, 200, Config.SCREEN_HEIGHT)
 end

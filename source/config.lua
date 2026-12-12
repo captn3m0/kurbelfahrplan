@@ -23,6 +23,8 @@ Config = {
     },
     DAY_ROLLOVER_HOUR = 6,
 
+    LANGUAGE_NAMES = { en = "English", de = "German" },
+
     -- Crank sensitivity
     CRANK_THRESHOLD = 30,  -- degrees per category switch
 }

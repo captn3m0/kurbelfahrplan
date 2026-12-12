@@ -14,6 +14,7 @@ This is the `40c3` branch. The FOSDEM 2026 edition lives on `main`.
 1.  Browse the complete 40c3 schedule, by track, across all 4 days
 2.  Save talks that you are interested in
 3.  Only see tracks that you are interested in.
+4.  Filter talks by language (English, German).
 
 ## Download
 

@@ -4,16 +4,17 @@ EventStore = {
     allEvents = {},
     eventsByCategory = {},
     categoryNames = {},
-    categoryDays = {},  -- category -> { [day] = true }
+    languages = {},  -- language codes, most common first
 }
 
 function EventStore.init(events)
     EventStore.allEvents = events or {}
     EventStore.eventsByCategory = {}
     EventStore.categoryNames = {}
-    EventStore.categoryDays = {}
+    EventStore.languages = {}
 
     local categorySet = {}
+    local languageCounts = {}
 
     -- Build category map
     for _, event in ipairs(EventStore.allEvents) do
@@ -22,16 +23,27 @@ function EventStore.init(events)
             if not categorySet[category] then
                 categorySet[category] = true
                 table.insert(EventStore.categoryNames, category)
-                EventStore.categoryDays[category] = {}
             end
             if not EventStore.eventsByCategory[category] then
                 EventStore.eventsByCategory[category] = {}
             end
             table.insert(EventStore.eventsByCategory[category], event)
 
-            EventStore.categoryDays[category][event.DAY] = true
+            for code in pairs(event.LANGS or {}) do
+                if not languageCounts[code] then
+                    table.insert(EventStore.languages, code)
+                end
+                languageCounts[code] = (languageCounts[code] or 0) + 1
+            end
         end
     end
+
+    table.sort(EventStore.languages, function(a, b)
+        if languageCounts[a] ~= languageCounts[b] then
+            return languageCounts[a] > languageCounts[b]
+        end
+        return a < b
+    end)
 
     -- Sort category names alphabetically
     table.sort(EventStore.categoryNames)
@@ -46,9 +58,8 @@ function EventStore.init(events)
     print("EventStore: " .. #EventStore.allEvents .. " events, " .. #EventStore.categoryNames .. " categories")
 end
 
-function EventStore.categoryHasEventsOnDay(category, day)
-    local days = EventStore.categoryDays[category]
-    return days ~= nil and days[day] == true
+function EventStore.getLanguageName(code)
+    return Config.LANGUAGE_NAMES[code] or string.upper(code)
 end
 
 function EventStore.getEventsForCategory(category)

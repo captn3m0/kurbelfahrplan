@@ -43,20 +43,26 @@ local shaker = nil
 local function setupSystemMenu()
     local menu = playdate.getSystemMenu()
 
-    menu:addOptionsMenuItem("Days", State.getDayFilterOptions(), State.dayFilter, function(value)
-        State.dayFilter = value
-        Persistence.saveDayFilter(value)
-
-        -- Check if current category has events for the new filter
-        local currentCategory = State.getCurrentCategory()
-        if currentCategory and not State.isCategoryVisible(currentCategory) then
-            -- Current category has no events for this day filter, switch to Main Track
-            State.setToMainTrack()
-        else
+    local function applyFilterChange()
+        if State.isCategoryVisible(State.getCurrentCategory()) then
             State.ensureValidCategory()
             ScheduleView.updateRowCount()
             ScheduleView.scrollToActiveEvent()
+        else
+            State.setToMainTrack()
         end
+    end
+
+    menu:addOptionsMenuItem("Days", State.getDayFilterOptions(), State.dayFilter, function(value)
+        State.dayFilter = value
+        Persistence.saveDayFilter(value)
+        applyFilterChange()
+    end)
+
+    menu:addOptionsMenuItem("Language", State.getLanguageOptions(), State.languageFilter, function(value)
+        State.languageFilter = value
+        Persistence.saveLanguageFilter(value)
+        applyFilterChange()
     end)
 end
 
@@ -106,12 +112,9 @@ end
 local function setup()
     Abstracts.load()
 
-    -- Load settings before setting up menu (need dayFilter value)
-    State.dayFilter = Persistence.loadDayFilter()
-
-    -- Setup system menu
-    setupSystemMenu()
+    -- Menu options depend on the loaded schedule (languages)
     loadSchedule()
+    setupSystemMenu()
 
     -- Initialize easter egg shaker
     IndiaFossEasterEgg.init()
@@ -183,6 +186,7 @@ end
 local function saveSettings()
     Persistence.saveHiddenCategories(State.hiddenCategories)
     Persistence.saveDayFilter(State.dayFilter)
+    Persistence.saveLanguageFilter(State.languageFilter)
 end
 
 function playdate.gameWillTerminate()

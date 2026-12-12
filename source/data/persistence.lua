@@ -33,3 +33,17 @@ function Persistence.loadDayFilter()
     end
     return State.DAY_FILTER_ALL
 end
+
+function Persistence.saveLanguageFilter(languageFilter)
+    local data = playdate.datastore.read(SETTINGS_KEY) or {}
+    data.languageFilter = languageFilter
+    playdate.datastore.write(data, SETTINGS_KEY)
+end
+
+function Persistence.loadLanguageFilter()
+    local data = playdate.datastore.read(SETTINGS_KEY)
+    if data and data.languageFilter and State.isValidLanguageFilter(data.languageFilter) then
+        return data.languageFilter
+    end
+    return State.LANGUAGE_FILTER_ALL
+end

@@ -19,6 +19,7 @@ State = {
 
     -- Day filter options
     DAY_FILTER_ALL = "All",
+    LANGUAGE_FILTER_ALL = "All",
 
     -- Current state
     currentState = "main_menu",
@@ -26,6 +27,7 @@ State = {
     visibleCategoryIndex = 1,
     hiddenCategories = {},
     dayFilter = "All",  -- "All" or "Day N"
+    languageFilter = "All",  -- "All" or a language name
 }
 
 function State.init()
@@ -34,6 +36,7 @@ function State.init()
     State.visibleCategoryIndex = 1
     State.hiddenCategories = Persistence.loadHiddenCategories()
     State.dayFilter = Persistence.loadDayFilter()
+    State.languageFilter = Persistence.loadLanguageFilter()
 end
 
 function State.getDayFilterOptions()
@@ -54,6 +57,36 @@ end
 -- Day number selected by the filter, or nil for all days
 function State.getFilterDay()
     return tonumber(string.match(State.dayFilter or "", "^Day (%d+)$"))
+end
+
+function State.getLanguageOptions()
+    local options = { State.LANGUAGE_FILTER_ALL }
+    for _, code in ipairs(EventStore.languages) do
+        table.insert(options, EventStore.getLanguageName(code))
+    end
+    return options
+end
+
+function State.isValidLanguageFilter(value)
+    for _, option in ipairs(State.getLanguageOptions()) do
+        if option == value then return true end
+    end
+    return false
+end
+
+-- Language code selected by the filter, or nil for all languages
+function State.getFilterLanguage()
+    for _, code in ipairs(EventStore.languages) do
+        if EventStore.getLanguageName(code) == State.languageFilter then
+            return code
+        end
+    end
+    return nil
+end
+
+function State.eventMatchesLanguage(event)
+    local code = State.getFilterLanguage()
+    return code == nil or (event.LANGS ~= nil and event.LANGS[code] == true)
 end
 
 -- Get current conference day, defaults to 1 outside the congress
@@ -78,10 +111,12 @@ function State.isCategoryVisible(category)
     if not category then return false end
     if State.hiddenCategories[category] then return false end
     local day = State.getFilterDay()
-    if day and not EventStore.categoryHasEventsOnDay(category, day) then
-        return false
+    for _, event in ipairs(EventStore.getEventsForCategory(category)) do
+        if (day == nil or event.DAY == day) and State.eventMatchesLanguage(event) then
+            return true
+        end
     end
-    return true
+    return false
 end
 
 -- Get list of visible categories
@@ -154,6 +189,10 @@ end
 
 -- Set to Main Track category
 function State.setToMainTrack()
+    if not State.isCategoryVisible(Config.MAIN_TRACK) then
+        State.setVisibleCategory(1)
+        return
+    end
     local mainTrackIndex = EventStore.getCategoryIndex(Config.MAIN_TRACK)
     if mainTrackIndex then
         State.currentCategoryIndex = mainTrackIndex

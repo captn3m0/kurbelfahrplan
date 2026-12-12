@@ -1,6 +1,6 @@
 -- Event parser for compact JSON schedule format
 -- Format: Array of arrays, each event is:
--- [ID, SUMMARY, CATEGORY, LOCATION, DTSTART, DTEND, DAY]
+-- [ID, SUMMARY, CATEGORY, LOCATION, DTSTART, DTEND, DAY, LANGS]
 
 -- Parse date format: YYYYMMDDTHHMMSS (e.g., 20260201T090000)
 local function parseDate(dateStr)
@@ -40,6 +40,14 @@ function parseScheduleFile(filePath)
 
     local events = {}
 
+    local function parseLanguages(value)
+        local set = {}
+        for code in string.gmatch(value or "", "[^,]+") do
+            set[code] = true
+        end
+        return set
+    end
+
     for _, e in ipairs(data) do
         local dtstart = parseDate(e[5])
         local dtend = parseDate(e[6])
@@ -52,6 +60,8 @@ function parseScheduleFile(filePath)
             DTSTART = dtstart,
             DTEND = dtend,
             DAY = e[7] or 1,
+            LANGS = parseLanguages(e[8]),
+            LANGS_TEXT = string.upper(e[8] or ""),
             DTSTART_epoch = dtstart and playdate.epochFromTime(dtstart) or 0,
             DTEND_epoch = dtend and playdate.epochFromTime(dtend) or 0,
         })

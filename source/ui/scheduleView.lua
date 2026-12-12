@@ -35,7 +35,12 @@ function ScheduleView.updateRowCount()
         return
     end
 
-    local allEvents = EventStore.getEventsForCategory(category)
+    local allEvents = {}
+    for _, event in ipairs(EventStore.getEventsForCategory(category)) do
+        if State.eventMatchesLanguage(event) then
+            table.insert(allEvents, event)
+        end
+    end
     sectionEvents, sectionCount = EventCell.configureSections(
         ScheduleView.gridview, EventCell.splitByDay(allEvents), State.getFilterDay()
     )

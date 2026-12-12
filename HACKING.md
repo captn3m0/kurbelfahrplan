@@ -35,8 +35,9 @@ scripts/
 
 ## Data Files (in source/)
 
-- `schedule.json` - Compact event array: [ID, SUMMARY, CATEGORY, LOCATION, DTSTART, DTEND, DAY]
-  - CATEGORY is the track (room name when the event has no track), DAY is the conference day index
+- `schedule.json` - Compact event array: [ID, SUMMARY, CATEGORY, LOCATION, DTSTART, DTEND, DAY, LANGS]
+  - CATEGORY is the track (room name when the event has no track), DAY is the conference day index,
+    LANGS is a comma-separated list of language codes ("en", "de,en")
 - `abstracts.json` - Map of event ID to plain text abstract
 - `qr/*.png` - Pre-generated QR codes named by event ID and for the ABOUT page
 
@@ -142,6 +143,7 @@ Three handler sets pushed/popped on stack:
 Single datastore key "settings" containing:
 - `hidden` - Table of hidden category names
 - `dayFilter` - "All" or "Day N" (invalid values reset to "All")
+- `languageFilter` - "All" or a language name from `Config.LANGUAGE_NAMES`
 
 ## Input Mapping
 
@@ -163,6 +165,7 @@ Single datastore key "settings" containing:
 ## System Menu
 
 - "Days" (options): All, Day 1..Day 4
+- "Language" (options): All plus languages found in the data; bilingual talks match each
 - Main menu "TRACKS": Open category filter view
 
 ## Date Handling

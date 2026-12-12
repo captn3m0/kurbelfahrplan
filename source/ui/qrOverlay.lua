@@ -105,12 +105,16 @@ function QROverlay.show(event)
     end
 
     local abstract = Abstracts.get(event.EVENT_ID) or ""
+    local subtitle = event.LOCATION
+    if event.LANGS_TEXT and #event.LANGS_TEXT > 0 then
+        subtitle = subtitle .. " [" .. event.LANGS_TEXT .. "]"
+    end
 
     QROverlay.showGeneric({
         type = "event",
         id = event.EVENT_ID,
         title = event.SUMMARY or "Untitled",
-        subtitle = event.LOCATION,
+        subtitle = subtitle,
         description = abstract,
         saveAble = true,
     })

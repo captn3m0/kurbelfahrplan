@@ -9,7 +9,7 @@
 """
 Fetch the 40c3 schedule from the CCC hub API and write:
 
-source/schedule.json  [ID, SUMMARY, CATEGORY, LOCATION, DTSTART, DTEND, DAY]
+source/schedule.json  [ID, SUMMARY, CATEGORY, LOCATION, DTSTART, DTEND, DAY, LANGS]
 source/abstracts.json {ID: abstract}
 source/qr/<ID>.png    QR code of the event URL (needs qrencode)
 """
@@ -45,6 +45,10 @@ def times(e):
     return start, start + timedelta(hours=hours, minutes=minutes)
 
 
+def languages(e):
+    return ",".join(sorted({x.strip().lower() for x in (e.get("language") or "").split(",") if x.strip()}))
+
+
 def event_id(e):
     return e.get("code") or str(e["id"])
 
@@ -77,6 +81,7 @@ def main():
                     fmt(start),
                     fmt(end),
                     day["index"],
+                    languages(e),
                 ])
                 if text := abstract(e):
                     abstracts[eid] = text

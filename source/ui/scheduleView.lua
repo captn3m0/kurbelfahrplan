@@ -27,7 +27,7 @@ end
 
 function ScheduleView.updateRowCount()
     local category = State.getCurrentCategory()
-    if not category then
+    if not State.isCategoryVisible(category) then
         sectionEvents, sectionCount = EventCell.configureSections(ScheduleView.gridview, {}, nil)
         return
     end
@@ -84,7 +84,10 @@ function ScheduleView.draw()
     gfx.fillRect(0, 0, Config.SCREEN_WIDTH, Config.HEADER_HEIGHT)
     gfx.setImageDrawMode(gfx.kDrawModeFillWhite)
 
-    local category = State.getCurrentCategory() or "No Category"
+    local category = State.getCurrentCategory()
+    if not State.isCategoryVisible(category) then
+        category = "No tracks selected"
+    end
     gfx.drawTextInRect(category, 8, 2, Config.SCREEN_WIDTH - 16, Config.HEADER_HEIGHT - 4, nil, "...", kTextAlignment.left)
     gfx.setImageDrawMode(gfx.kDrawModeCopy)
 

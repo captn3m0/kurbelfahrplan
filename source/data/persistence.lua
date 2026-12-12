@@ -13,8 +13,6 @@ end
 function Persistence.loadHiddenCategories()
     local data = playdate.datastore.read(SETTINGS_KEY)
     if data and data.hidden then
-        -- Ensure "Main Track" is never hidden
-        data.hidden[Config.MAIN_TRACK] = nil
         return data.hidden
     end
     return {}

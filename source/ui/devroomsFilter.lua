@@ -17,11 +17,11 @@ function DevroomsFilter.init()
         local isChecked = false
 
         if isToggleAll then
-            -- Check if all non-main-track categories are visible
+            -- Check if all categories are visible
             local allVisible = true
             for i = 1, EventStore.getCategoryCount() do
                 local cat = EventStore.getCategoryByIndex(i)
-                if cat and cat ~= Config.MAIN_TRACK and State.hiddenCategories[cat] then
+                if cat and State.hiddenCategories[cat] then
                     allVisible = false
                     break
                 end
@@ -94,11 +94,11 @@ function DevroomsFilter.toggleSelectedCategory()
 
     -- Row 1 is "Toggle All"
     if row == 1 then
-        -- Check if all non-main-track categories are currently visible
+        -- Check if all categories are currently visible
         local allVisible = true
         for i = 1, EventStore.getCategoryCount() do
             local cat = EventStore.getCategoryByIndex(i)
-            if cat and cat ~= Config.MAIN_TRACK and State.hiddenCategories[cat] then
+            if cat and State.hiddenCategories[cat] then
                 allVisible = false
                 break
             end
@@ -107,7 +107,7 @@ function DevroomsFilter.toggleSelectedCategory()
         -- Toggle all: if all visible, hide all; if any hidden, show all
         for i = 1, EventStore.getCategoryCount() do
             local cat = EventStore.getCategoryByIndex(i)
-            if cat and cat ~= Config.MAIN_TRACK then
+            if cat then
                 if allVisible then
                     State.hiddenCategories[cat] = true
                 else
@@ -122,11 +122,6 @@ function DevroomsFilter.toggleSelectedCategory()
     local category = EventStore.getCategoryByIndex(row - 1)
 
     if not category then return end
-
-    -- Prevent hiding Main Track
-    if category == Config.MAIN_TRACK then
-        return
-    end
 
     if State.hiddenCategories[category] then
         State.hiddenCategories[category] = nil

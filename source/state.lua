@@ -160,6 +160,7 @@ function State.setVisibleCategory(visibleIndex)
     local visibleCategories = State.getVisibleCategories()
 
     if #visibleCategories == 0 then
+        ScheduleView.updateRowCount()
         return
     end
 

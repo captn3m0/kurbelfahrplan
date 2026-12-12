@@ -33,7 +33,7 @@ end
 -- Format time for display based on user preference
 -- 24h: 0900, 12h: 0900a or 0100p
 function formatTimeForDisplay(timeTable)
-    if playdate.shouldDisplay24HourTime() then
+    if State.timeFormat ~= State.TIME_12H then
         return string.format("%02d%02d", timeTable.hour, timeTable.minute)
     else
         local suffix = (timeTable.hour >= 12) and "P" or "A"

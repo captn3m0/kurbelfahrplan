@@ -45,3 +45,18 @@ function Persistence.loadLanguageFilter()
     end
     return State.LANGUAGE_FILTER_ALL
 end
+
+function Persistence.saveTimeFormat(timeFormat)
+    local data = playdate.datastore.read(SETTINGS_KEY) or {}
+    data.timeFormat = timeFormat
+    playdate.datastore.write(data, SETTINGS_KEY)
+end
+
+-- Defaults to the Playdate system setting until changed in the app
+function Persistence.loadTimeFormat()
+    local data = playdate.datastore.read(SETTINGS_KEY)
+    if data and (data.timeFormat == State.TIME_24H or data.timeFormat == State.TIME_12H) then
+        return data.timeFormat
+    end
+    return playdate.shouldDisplay24HourTime() and State.TIME_24H or State.TIME_12H
+end

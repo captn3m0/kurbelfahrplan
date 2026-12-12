@@ -64,6 +64,11 @@ local function setupSystemMenu()
         Persistence.saveLanguageFilter(value)
         applyFilterChange()
     end)
+
+    menu:addOptionsMenuItem("Time", { State.TIME_24H, State.TIME_12H }, State.timeFormat, function(value)
+        State.timeFormat = value
+        Persistence.saveTimeFormat(value)
+    end)
 end
 
 -- Load and parse the schedule

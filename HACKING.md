@@ -144,6 +144,7 @@ Single datastore key "settings" containing:
 - `hidden` - Table of hidden category names
 - `dayFilter` - "All" or "Day N" (invalid values reset to "All")
 - `languageFilter` - "All" or a language name from `Config.LANGUAGE_NAMES`
+- `timeFormat` - "24h" or "12h", only saved once changed in the app
 
 ## Input Mapping
 
@@ -166,6 +167,7 @@ Single datastore key "settings" containing:
 
 - "Days" (options): All, Day 1..Day 4
 - "Language" (options): All plus languages found in the data; bilingual talks match each
+- "Time" (options): 24h / 12h; defaults to the Playdate system setting
 - Main menu "TRACKS": Open category filter view
 
 ## Date Handling

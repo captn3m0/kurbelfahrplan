@@ -20,6 +20,8 @@ State = {
     -- Day filter options
     DAY_FILTER_ALL = "All",
     LANGUAGE_FILTER_ALL = "All",
+    TIME_24H = "24h",
+    TIME_12H = "12h",
 
     -- Current state
     currentState = "main_menu",
@@ -28,6 +30,7 @@ State = {
     hiddenCategories = {},
     dayFilter = "All",  -- "All" or "Day N"
     languageFilter = "All",  -- "All" or a language name
+    timeFormat = "24h",  -- "24h" or "12h"
 }
 
 function State.init()
@@ -37,6 +40,7 @@ function State.init()
     State.hiddenCategories = Persistence.loadHiddenCategories()
     State.dayFilter = Persistence.loadDayFilter()
     State.languageFilter = Persistence.loadLanguageFilter()
+    State.timeFormat = Persistence.loadTimeFormat()
 end
 
 function State.getDayFilterOptions()

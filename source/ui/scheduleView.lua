@@ -28,10 +28,7 @@ end
 function ScheduleView.updateRowCount()
     local category = State.getCurrentCategory()
     if not category then
-        sectionEvents = {}
-        sectionCount = 0
-        ScheduleView.gridview:setNumberOfSections(1)
-        ScheduleView.gridview:setNumberOfRowsInSection(1, 0)
+        sectionEvents, sectionCount = EventCell.configureSections(ScheduleView.gridview, {}, nil)
         return
     end
 

@@ -52,7 +52,8 @@ end
 
 -- Draw a day section header
 function EventCell.drawSectionHeader(sectionEvents, x, y, width, height)
-    local dayText = "Day " .. EventCell.getDayFromEvent(sectionEvents and sectionEvents[1])
+    local first = sectionEvents and sectionEvents[1]
+    local dayText = first and ("Day " .. EventCell.getDayFromEvent(first)) or "No talks match these filters"
     gfx.setColor(gfx.kColorBlack)
     gfx.fillRect(x, y, width, height)
     gfx.setImageDrawMode(gfx.kDrawModeFillWhite)
@@ -92,8 +93,9 @@ function EventCell.configureSections(gridview, byDay, filterDay)
     end
 
     if sectionCount == 0 then
+        -- Gridview rejects 0 rows, so keep one blank placeholder row
         gridview:setNumberOfSections(1)
-        gridview:setNumberOfRowsInSection(1, 0)
+        gridview:setNumberOfRowsInSection(1, 1)
     else
         gridview:setNumberOfSections(sectionCount)
         for i = 1, sectionCount do

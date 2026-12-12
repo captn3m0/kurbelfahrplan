@@ -3,7 +3,7 @@
 
 A 40c3 (40th Chaos Communication Congress) schedule app for the Playdate.
 
-This is the `40c3` branch. The FOSDEM 2026 edition lives on `main`.
+Website: <https://captnemo.in/kurbelfahrplan/>
 
 ![Playdate showing Kurbelfahrplan](site/screenshots/landing.png)
 
@@ -15,6 +15,7 @@ This is the `40c3` branch. The FOSDEM 2026 edition lives on `main`.
 2.  Save talks that you are interested in
 3.  Only see tracks that you are interested in.
 4.  Filter talks by language (English, German).
+5.  24h or 12h time.
 
 ## Download
 
@@ -23,49 +24,42 @@ This is the `40c3` branch. The FOSDEM 2026 edition lives on `main`.
 
 ## Screenshots
 
-*   ![Home Screen of Kurbelfahrplan](site/screenshots/01.png)
+*   ![Home screen with the 40c3 logo](site/screenshots/01.png)
     
-    Home Screen of Kurbelfahrplan
+    Home screen with the 40c3 logo
     
-*   ![Schedule View showing the Main Track](site/screenshots/03.png)
+*   ![Schedule view showing the Security and Hacking track](site/screenshots/03.png)
     
-    Schedule View showing the Main Track
+    Schedule view showing the Security and Hacking track
     
-*   ![Settings menu showing the toggle to see different days of the schedule](site/screenshots/04.png)
+*   ![Hardware track with the language filter set to German](site/screenshots/04.png)
     
-    Settings menu showing the toggle to see different days of the schedule
+    Hardware track with the language filter set to German
     
-*   ![Talk Details page with QR code of the talk, location and details.](site/screenshots/05.png)
+*   ![Talk details with QR code of the talk, room, language and abstract](site/screenshots/05.png)
     
-    Talk Details page with QR code of the talk, location and details.
+    Talk details with QR code of the talk, room, language and abstract
     
-*   ![Talk details page with the KDE@30 talk, showing the summary and a scrollbar](site/screenshots/09.png)
+*   ![Talk details for the Starlink talk, showing the abstract and a scrollbar](site/screenshots/09.png)
     
-    Talk details page with the KDE@30 talk, showing the summary and a scrollbar
+    Talk details for the Starlink talk, showing the abstract and a scrollbar
     
-*   ![Devroom configuration page to hide specific devrooms from your list](site/screenshots/06.png)
+*   ![Track configuration page to hide specific tracks from your list](site/screenshots/06.png)
     
-    Devroom configuration page to hide specific devrooms from your list
+    Track configuration page to hide specific tracks from your list
     
-*   ![Map view showing the venue map.](site/screenshots/07.png)
+*   ![Saved talks across all days](site/screenshots/07.png)
     
-    Map view showing the venue map.
-    
-*   ![Stand Listings view showing the Stands in AW Building Level 1](site/screenshots/08.png)
-    
-    Stand Listings view showing the Stands in AW Building Level 1
+    Saved talks across all days
     
 *   ![About page](site/screenshots/02.png)
     
     About page
     
 
-## Known Issues
-1.  Not all buildings are covered in maps.
-1.  No alt-text on the website.
-
 ## Meta
 
 - Licensed under the Beerware license. See [LICENSE](LICENSE) file more details. 
 - Made by [Nemo](https://captnemo.in/) using Claude Code in Berlin.  
-- Come find the author at the FOSS United + FLOSS/fund booth in Building K, Level 2 for an easter egg!
+- Shake your Playdate for an easter egg!
+- The FOSDEM 2026 version is on the `main` branch and the [v1.0.6 release](https://codeberg.org/captn3m0/kurbelfahrplan/releases/tag/v1.0.6).

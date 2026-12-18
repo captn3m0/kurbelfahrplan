@@ -85,7 +85,7 @@ function BirthdayEasterEgg.draw()
     end
 
     local headline = BirthdayEasterEgg.isBirthday() and "*Today is Nemo's birthday!*" or "*Nemo's birthday is on 29.12!*"
-    local body = "Come celebrate with me at 40c3 in Hamburg.\n\nScan to message me on Signal and find out where the party is.\n\nSignal: nemo.02"
+    local body = "Come celebrate with me at Recurse Center Assembly.\n\nScan to message me on Signal and find out where the party is.\n\nSignal: nemo.02"
     local textWidth = 400 - qrSize - 24
     local _, headlineHeight = gfx.drawTextInRect(headline, 10, 14, textWidth, 60)
     gfx.drawTextInRect(body, 10, 14 + headlineHeight + 12, textWidth, 240 - headlineHeight - 40)
